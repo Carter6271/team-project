@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="b7ba1869-bd57-4f10-b475-319ea81fb5b8" name="Changes" comment="fixed a CheckStyle violation" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+        <option value="Interface" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="use-case-1" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;val-huang&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Carter6271/team-project.git&quot;,
+    &quot;accountId&quot;: &quot;8d0b6393-e2cd-48e9-b373-b58bbda61230&quot;
+  }
+}</component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0233591900386363" />
+      <entry key="MS500" value="1.730995817319376" />
+      <entry key="S2" value="4.6486770931650225" />
+      <entry key="S5" value="8.670721234986143" />
+      <entry key="S10" value="11.610123808991675" />
+      <entry key="S30" value="17.51222536549797" />
+      <entry key="S60" value="23.542714262909954" />
+      <entry key="M2" value="30.45431868056589" />
+      <entry key="M5" value="60.96186875150502" />
+      <entry key="M10" value="137.75698625988062" />
+      <entry key="M15" value="218.0600781040406" />
+      <entry key="M30" value="414.2662638832885" />
+      <entry key="H1" value="647.9371642786191" />
+      <entry key="H2" value="865.1524491817108" />
+      <entry key="H4" value="1029.6505053534027" />
+      <entry key="D1" value="1432.3309623243201" />
+      <entry key="W1" value="1845.1328008385444" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="9.889702238510806E-166" />
+      <entry key="M10" value="3.1447896970244632E-83" />
+      <entry key="M15" value="9.96309807177726E-56" />
+      <entry key="M30" value="3.1564375602532756E-28" />
+      <entry key="H1" value="1.7766365864332488E-14" />
+      <entry key="H2" value="1.3329053178801849E-7" />
+      <entry key="H4" value="3.650897585361835E-4" />
+      <entry key="D1" value="0.2673416403060072" />
+      <entry key="W1" value="0.8282326989626053" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9619292999491915" />
+      <entry key="MS500" value="1.7122678645612728" />
+      <entry key="S2" value="4.632107483906421" />
+      <entry key="S5" value="8.64936505248521" />
+      <entry key="S10" value="11.589532542090495" />
+      <entry key="S30" value="17.46832924844011" />
+      <entry key="S60" value="23.494667639548094" />
+      <entry key="M2" value="30.41771594348273" />
+      <entry key="M5" value="60.94235496041989" />
+      <entry key="M10" value="137.74556369775794" />
+      <entry key="M15" value="218.05167393816197" />
+      <entry key="M30" value="414.26120536627667" />
+      <entry key="H1" value="647.9340160250255" />
+      <entry key="H2" value="865.150327759905" />
+      <entry key="H4" value="1029.649428401455" />
+      <entry key="D1" value="1432.5977697096857" />
+      <entry key="W1" value="1845.9609056954312" />
+    </decayedShown>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3MDSi5ehbbEsa7mG9IZ5diwKpet" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Main.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "org.infernus.idea.checkstyle.global"
+  }
+}]]></component>
+  <component name="RunManager" selected="Application.main">
+    <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="Main" />
+      <module name="TeamProject" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="main" />
+      <module name="TeamProject" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.main" />
+        <item itemvalue="Application.Main" />
+        <item itemvalue="Application.Main" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-a203e0a19954-intellij.indexing.shared.core-IU-262.10315.125" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.10315.125" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="b7ba1869-bd57-4f10-b475-319ea81fb5b8" name="Changes" comment="" />
+      <created>1794883770552</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1794883770552</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="added player character entity" />
+    <MESSAGE value="added use case layer" />
+    <MESSAGE value="added interface adapter layer" />
+    <MESSAGE value="added character creator view" />
+    <MESSAGE value="added main (sets up character creator only right now)" />
+    <MESSAGE value="other files" />
+    <MESSAGE value="made the app actually save the stats in PlayerCharacter" />
+    <MESSAGE value="fixed a CheckStyle violation" />
+    <option name="LAST_COMMIT_MESSAGE" value="fixed a CheckStyle violation" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
