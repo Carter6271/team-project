@@ -42,7 +42,8 @@ public class CreateCharacterInteractor {
 
     PlayerCharacter character = new PlayerCharacter(race, cls);
     output.presentCreated(
-        new CreateCharacterResponse(race.getName(), cls.getName(), character.getStats()));
+        new CreateCharacterResponse(
+            race.getName(), cls.getName(), character.getStats(), character));
   }
 
   /**

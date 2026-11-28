@@ -8,13 +8,14 @@ import use_case.create_character.CreateCharacterInteractor;
 import view.create_character.SwingCharacterCreatorView;
 
 /** Starts the Swing character creator application. */
-public class Main {
+public class CreateCharacterMain {
   /** Launches the character creator. */
   public static void main(String[] args) {
     SwingUtilities.invokeLater(
         () -> {
           Dnd5eCatalogGateway catalog = new Dnd5eCatalogGateway();
           SwingCharacterCreatorView view = new SwingCharacterCreatorView(catalog);
+          view.setStartGameHandler(ExploreMain::startGame);
           SwingCreateCharacterPresenter presenter = new SwingCreateCharacterPresenter(view);
           CreateCharacterController controller =
               new CreateCharacterController(new CreateCharacterInteractor(catalog, presenter));
