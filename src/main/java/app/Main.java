@@ -1,3 +1,5 @@
+package app;
+
 import interface_adapter.create_character.CreateCharacterController;
 import interface_adapter.Dnd5eCatalogGateway;
 import interface_adapter.create_character.SwingCreateCharacterPresenter;
