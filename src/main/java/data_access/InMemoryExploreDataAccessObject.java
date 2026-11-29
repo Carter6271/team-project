@@ -8,7 +8,7 @@ import use_case.explore.ExploreDataAccessInterface;
 /**
  * Keeps the current dungeon and inventory in memory (lost when the game closes).
  *
- * <p>When Use Case 4 (Save/Load, Darius) is done, his DAO can implement
+ * <p>Use Case 4 can implement
  * ExploreDataAccessInterface too, and saveState() can write to a file.
  * Neither interactor would need to change.</p>
  */
@@ -17,15 +17,28 @@ public class InMemoryExploreDataAccessObject implements ExploreDataAccessInterfa
     private Dungeon dungeon;
     /** The player's inventory. */
     private Inventory inventory;
-    /** The character */
+    /** The character playing this exploration session, when one was supplied. */
     private final PlayerCharacter playerCharacter;
+
     /**
      * Creates the DAO with a starting floor and inventory.
      *
      * @param dungeon   the floor the character starts on
      * @param inventory the player's inventory
      */
-    public InMemoryExploreDataAccessObject(Dungeon dungeon, Inventory inventory, PlayerCharacter playerCharacter) {
+    public InMemoryExploreDataAccessObject(Dungeon dungeon, Inventory inventory) {
+        this(dungeon, inventory, null);
+    }
+
+    /**
+     * Creates the DAO with a starting floor, inventory, and player character.
+     *
+     * @param dungeon   the floor the character starts on
+     * @param inventory the player's inventory
+     * @param playerCharacter the character playing this exploration session
+     */
+    public InMemoryExploreDataAccessObject(
+            Dungeon dungeon, Inventory inventory, PlayerCharacter playerCharacter) {
         this.dungeon = dungeon;
         this.inventory = inventory;
         this.playerCharacter = playerCharacter;
@@ -43,11 +56,12 @@ public class InMemoryExploreDataAccessObject implements ExploreDataAccessInterfa
         return inventory;
     }
 
-    /** @return the player */
+    /** @return the character playing this exploration session, or null for the standalone demo */
     @Override
     public PlayerCharacter getPlayerCharacter() {
         return playerCharacter;
     }
+
     /**
      * Stores the latest state. In memory, this just keeps the references.
      *
