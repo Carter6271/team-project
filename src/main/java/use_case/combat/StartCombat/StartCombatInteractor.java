@@ -25,6 +25,7 @@ public class StartCombatInteractor implements StartCombatInputBoundary {
     public void execute(StartCombatInputData inputData) {
         PlayerCharacter character = inputData.getCharacter();
         Monster monster = inputData.getMonster();
+        dataAccess.saveCombat(new CombatEncounter(character, monster));
         int playerInitiative = diceRoller.roll(20) + (character.getStats().getDexterity() - 10);
         int monsterInitiative = diceRoller.roll(20) + (monster.getStats().getDexterity() - 10);
         boolean playerTurn = playerInitiative >= monsterInitiative;

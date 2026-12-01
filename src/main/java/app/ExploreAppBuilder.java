@@ -1,5 +1,6 @@
 package app;
 
+import data_access.InMemoryCombatDataAccessObject;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.combat.StartCombatController;
 import interface_adapter.combat.CombatActionController;
@@ -98,15 +99,13 @@ public class ExploreAppBuilder {
         // Combat is started by Move when it enters a room containing a monster.
         if (combatViewModel == null) addCombatView();
         CombatPresenter combatPresenter = new CombatPresenter(combatViewModel);
-        // Combat currently does not read or write through its DAO; this placeholder
-        // satisfies the boundary until combat persistence is implemented.
-        CombatDataAccessInterface combatDataAccess = new CombatDataAccessInterface() { };
+        CombatDataAccessInterface combatDataAccess = new InMemoryCombatDataAccessObject();
         StartCombatInputBoundary startCombatInteractor = new StartCombatInteractor(
                 combatDataAccess, combatPresenter, new RandomDiceRoller());
         StartCombatController combatController = new StartCombatController(startCombatInteractor);
 
         // Combat actions are handled by their own interactor after combat starts.
-        CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor();
+        CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor(combatDataAccess);
         combatView.setCombatController(new CombatActionController(combatActionInteractor));
 
         if (dataAccess.getDungeon().getCurrentRoom().getMonster() != null) {

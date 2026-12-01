@@ -1,22 +1,24 @@
 package use_case.combat.CombatAction;
 
-import entity.characters.Monster;
-import entity.characters.PlayerCharacter;
-
 public class CombatActionInputData {
-    private final PlayerCharacter character;
-    private final Monster monster;
-
-    public CombatActionInputData(PlayerCharacter character, Monster monster) {
-        this.character = character;
-        this.monster = monster;
+    public enum Action {
+        ATTACK,
+        USE_ITEM
     }
 
-    public PlayerCharacter getCharacter() {
-        return character;
+    private final Action action;
+    private final String itemName;
+
+    public CombatActionInputData(Action action, String itemName) {
+        this.action = action;
+        this.itemName = itemName;
     }
 
-    public Monster getMonster() {
-        return monster;
+    public Action getAction() {
+        return action;
+    }
+
+    public String getItemName() {
+        return itemName;
     }
 }

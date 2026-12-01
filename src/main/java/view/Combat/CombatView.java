@@ -7,6 +7,7 @@ import interface_adapter.combat.CombatViewModelListener;
 import interface_adapter.explore.ExploreState;
 import interface_adapter.explore.ExploreViewModel;
 import interface_adapter.explore.ExploreViewModelListener;
+import use_case.combat.CombatAction.CombatActionInputData;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -29,7 +30,7 @@ import java.awt.GridLayout;
  * The Combat screen (Use Case 3): displays the player's character,
  * the monster, their health, and the combat log.
  *
- * The view calls the combat controller when the player attacks.
+ * The view calls the combat controller when the player chooses an action.
  * It does not calculate attack rolls or damage.
  */
 public class CombatView extends JPanel implements CombatViewModelListener, ExploreViewModelListener {
@@ -208,7 +209,15 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
     private void wireActions() {
         attackButton.addActionListener(e -> {
             if (combatActionController != null) {
-                //combatActionController.attack();
+                combatActionController.attack(new CombatActionInputData(
+                        CombatActionInputData.Action.ATTACK, null));
+            }
+        });
+        itemsButton.addActionListener(e -> {
+            String itemName = inventoryList.getSelectedValue();
+            if (combatActionController != null && itemName != null) {
+                combatActionController.attack(new CombatActionInputData(
+                        CombatActionInputData.Action.USE_ITEM, itemName));
             }
         });
     }
