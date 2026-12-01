@@ -26,8 +26,11 @@ public class StartCombatInteractor implements StartCombatInputBoundary {
         PlayerCharacter character = inputData.getCharacter();
         Monster monster = inputData.getMonster();
         dataAccess.saveCombat(new CombatEncounter(character, monster));
+
+        /* Rolls initiative to find who goes first. Player has slight edvantage with bonus calculation*/
         int playerInitiative = diceRoller.roll(20) + (character.getStats().getDexterity() - 10);
-        int monsterInitiative = diceRoller.roll(20) + (monster.getStats().getDexterity() - 10);
+        int monsterInitiative = diceRoller.roll(20) + ((monster.getStats().getDexterity() - 10) / 2);
+
         boolean playerTurn = playerInitiative >= monsterInitiative;
         StringBuilder message = new StringBuilder();
 

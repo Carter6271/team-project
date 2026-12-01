@@ -7,15 +7,15 @@ public class Monster {
     private String index;
     private int health;
     private int maxHealth;
-    private int armourClass;
+    private int armorClass;
     private final Stats stats;
 
-    public Monster(String name, String index, int maxHealth, int armourClass, Stats stats) {
+    public Monster(String name, String index, int maxHealth, int armorClass, Stats stats) {
         this.name = name;
         this.index = index;
         this.maxHealth = maxHealth;
         this.health = maxHealth;
-        this.armourClass = armourClass;
+        this.armorClass = armorClass;
         this.stats = stats;
     }
 
@@ -38,7 +38,7 @@ public class Monster {
         return health;
     }
 
-    public int getArmourClass() {return armourClass;}
+    public int getArmorClass() {return armorClass;}
 
     public Stats getStats() {return stats;}
 }

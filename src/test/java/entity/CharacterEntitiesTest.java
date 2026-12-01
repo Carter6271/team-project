@@ -60,7 +60,7 @@ class CharacterEntitiesTest {
     assertSame(race, character.getRace());
     assertSame(characterClass, character.getCharacterClass());
     assertEquals(36, character.getHealth());
-    assertEquals(16, character.getArmourClass());
+    assertEquals(16, character.getArmorClass());
     assertTrue(character.isAlive());
 
     character.takeDamage(5);

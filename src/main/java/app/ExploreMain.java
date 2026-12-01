@@ -2,6 +2,7 @@ package app;
 
 import data_access.InMemoryExploreDataAccessObject;
 import data_access.DungeonFactory;
+import interface_adapter.Dnd5eCatalogGateway;
 import entity.Inventory;
 import entity.characters.CharacterClass;
 import entity.characters.PlayerCharacter;
@@ -40,7 +41,7 @@ public class ExploreMain {
     private static void showExplore(PlayerCharacter character) {
         InMemoryExploreDataAccessObject dataAccess =
                 new InMemoryExploreDataAccessObject(
-                        DungeonFactory.createFloorOne(),
+                        DungeonFactory.createFloorOne(new Dnd5eCatalogGateway()),
                         new Inventory(INVENTORY_CAPACITY),
                         character);
 

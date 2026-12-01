@@ -6,7 +6,7 @@ import entity.Item;
 import entity.ItemType;
 import entity.characters.Monster;
 import entity.Room;
-import entity.characters.Stats;
+import use_case.CatalogGateway;
 
 import java.util.Arrays;
 
@@ -38,7 +38,11 @@ public final class DungeonFactory {
      *
      * @return the first floor, with the character at the Entrance
      */
-    public static Dungeon createFloorOne() {
+    public static Dungeon createFloorOne(CatalogGateway catalog) {
+        if (catalog == null) {
+            throw new IllegalArgumentException("Catalog gateway required");
+        }
+
         // 1. Create the rooms.
         Room entrance = new Room("Entrance",
                 "Cold air drifts up a crumbling stone stairway. Torches gutter in iron sconces, "
@@ -86,12 +90,9 @@ public final class DungeonFactory {
                 "A blessed shield bearing a sun emblem. +2 to Armor Class.",
                 ItemType.ARMOR, 2));
 
-        // 4. Add a monster, so walking into the Goblin Den triggers combat (extension 4a).
-        //    Uses the team's Monster entity: new Monster(name, API index, max health,
-        //    armour class, stats). The numbers are the D&D 5e goblin's: 7 HP, AC 15,
-        //    STR 8, DEX 14, CON 10, INT 10, WIS 8, CHA 8.
-        goblinDen.setMonster(new Monster("Goblin", "goblin", 7, 15,
-                new Stats(8, 14, 10, 10, 8, 8)));
+        // 4. Fetch the goblin's combat stats from the D&D 5e catalog.
+        Monster goblin = catalog.getMonster("goblin");
+        goblinDen.setMonster(goblin);
 
         // 5. Create floor 1, with the character starting at the Entrance.
         return new Dungeon(1,

@@ -9,7 +9,7 @@ import static java.lang.Math.max;
 public class PlayerCharacter {
     private int health;
     private int maxHealth;
-    private int armourClass;
+    private int armorClass;
     private final Race race;
     private final CharacterClass characterClass;
     private final Stats stats;
@@ -26,7 +26,7 @@ public class PlayerCharacter {
       this.stats = characterClass.getBaseStats().plus(race.getBonuses());
       this.maxHealth = this.stats.getConstitution() * 3;
       this.health = this.maxHealth;
-      this.armourClass = 10 + (this.stats.getDexterity() / 2);
+      this.armorClass = 10 + (this.stats.getDexterity() / 2);
   }
 
     public void takeDamage(int damage) { health = max(0, health - damage);}
@@ -35,7 +35,7 @@ public class PlayerCharacter {
 
     public int getHealth() {return health;}
 
-    public int getArmourClass() { return armourClass;}
+    public int getArmorClass() { return armorClass;}
 
       /** Returns the character's race. */
     public Race getRace() {
