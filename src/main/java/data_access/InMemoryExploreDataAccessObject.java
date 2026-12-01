@@ -57,6 +57,7 @@ public class InMemoryExploreDataAccessObject implements ExploreDataAccessInterfa
     }
 
     /** @return the character playing this exploration session, or null for the standalone demo */
+    @Override
     public PlayerCharacter getPlayerCharacter() {
         return playerCharacter;
     }

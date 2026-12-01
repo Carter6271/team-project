@@ -1,7 +1,9 @@
 package app;
 
-import data_access.DungeonFactory;
 import data_access.InMemoryExploreDataAccessObject;
+import data_access.DungeonFactory;
+import interface_adapter.Dnd5eCatalogGateway;
+import interface_adapter.save.SaveController;
 import entity.Inventory;
 import entity.characters.PlayerCharacter;
 
@@ -25,37 +27,7 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null));
-    }
-
-    /** Opens the Explore program with the character created by the character creator. */
-    public static void startGame(PlayerCharacter character) {
-        if (character == null) {
-            throw new IllegalArgumentException("Player character required");
-        }
-        SwingUtilities.invokeLater(() -> showExplore(character));
-    }
-
-    private static void showExplore(PlayerCharacter character) {
-        InMemoryExploreDataAccessObject dataAccess =
-                new InMemoryExploreDataAccessObject(
-                        DungeonFactory.createFloorOne(),
-                        new Inventory(INVENTORY_CAPACITY),
-                        character);
-
-        JFrame frame = new ExploreAppBuilder(dataAccess)
-                .addExploreView()
-                .addPlaceholderCombatView()
-                .addExploreUseCases()
-                .build();
-        if (character != null) {
-            frame.setTitle(
-                    "D&D Dungeon Crawler - Explore - "
-                            + character.getRace().getName()
-                            + " "
-                            + character.getCharacterClass().getName());
-        }
-        frame.setVisible(true);
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null));
     }
 
     /** Opens the Explore program with the character created by the character creator (no saving). */

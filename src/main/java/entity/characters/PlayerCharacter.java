@@ -47,16 +47,6 @@ public class PlayerCharacter {
         return characterClass;
     }
 
-      /** Returns the character's race. */
-    public Race getRace() {
-        return race;
-    }
-
-      /** Returns the character's class. */
-    public CharacterClass getCharacterClass() {
-        return characterClass;
-    }
-
     /**
    * Returns the player character's saved stats.
    *
