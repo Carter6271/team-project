@@ -55,4 +55,12 @@ public class PlayerCharacter {
   public Stats getStats() {
     return stats;
   }
+
+  /** Returns the stat used to attack for the player character. */
+  public int getAttackingStat() {
+    return max(
+        max(max(stats.getStrength(), stats.getDexterity()),
+            max(stats.getConstitution(), stats.getIntelligence())),
+        max(stats.getWisdom(), stats.getCharisma()));
+  }
 }

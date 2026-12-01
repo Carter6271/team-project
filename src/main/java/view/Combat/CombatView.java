@@ -20,6 +20,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -59,6 +60,7 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
 
     private final JButton attackButton = new JButton("Attack");
     private final JButton itemsButton = new JButton("Use Selected Item");
+    private boolean monsterTurnScheduled;
 
     /**
      * Builds the screen and starts listening to the view model.
@@ -91,6 +93,7 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
     /** Gives this view the controller used for actions during combat. */
     public void setCombatController(CombatActionController combatController) {
         this.combatActionController = combatController;
+        scheduleMonsterTurn(viewModel.getState());
     }
 
     /**
@@ -232,8 +235,29 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
      */
     @Override
     public void stateChanged() {
-        setFields(viewModel.getState());
+        CombatState state = viewModel.getState();
+        setFields(state);
         setInventoryFields(exploreViewModel.getState());
+        scheduleMonsterTurn(state);
+    }
+
+    private void scheduleMonsterTurn(CombatState state) {
+        if (state.isCombatFinished() || state.isPlayerTurn() || state.getMonsterName().isEmpty()) {
+            monsterTurnScheduled = false;
+            return;
+        }
+        if (monsterTurnScheduled || combatActionController == null) {
+            return;
+        }
+
+        monsterTurnScheduled = true;
+        Timer timer = new Timer(700, event -> {
+            monsterTurnScheduled = false;
+            combatActionController.attack(new CombatActionInputData(
+                    CombatActionInputData.Action.ATTACK, null));
+        });
+        timer.setRepeats(false);
+        timer.start();
     }
 
     @Override
@@ -258,7 +282,7 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
         );
 
         boolean combatStarted = !state.getMonsterName().isEmpty();
-        attackButton.setEnabled(combatStarted && !state.isCombatFinished());
+        attackButton.setEnabled(combatStarted && state.isPlayerTurn() && !state.isCombatFinished());
 
         if (state.isCombatFinished()) {
             if (state.isCharacterWon()) {
