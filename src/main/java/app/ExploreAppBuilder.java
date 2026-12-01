@@ -2,6 +2,7 @@ package app;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.combat.StartCombatController;
+import interface_adapter.combat.CombatActionController;
 import interface_adapter.combat.CombatPresenter;
 import interface_adapter.combat.CombatViewModel;
 import interface_adapter.explore.ExploreViewModel;
@@ -10,6 +11,8 @@ import interface_adapter.explore.MovePresenter;
 import interface_adapter.explore.PickUpItemController;
 import interface_adapter.explore.PickUpItemPresenter;
 import use_case.combat.StartCombat.StartCombatInputData;
+import use_case.combat.CombatAction.CombatActionInputBoundary;
+import use_case.combat.CombatAction.CombatActionInteractor;
 import use_case.explore.ExploreDataAccessInterface;
 import use_case.explore.move.MoveInputBoundary;
 import use_case.explore.move.MoveInteractor;
@@ -102,9 +105,9 @@ public class ExploreAppBuilder {
                 combatDataAccess, combatPresenter, new RandomDiceRoller());
         StartCombatController combatController = new StartCombatController(startCombatInteractor);
 
-        // Attach the controller to the registered Combat card.
-        // (The view is registered in addCombatView.)
-        combatView.setCombatController(combatController);
+        // Combat actions are handled by their own interactor after combat starts.
+        CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor();
+        combatView.setCombatController(new CombatActionController(combatActionInteractor));
 
         if (dataAccess.getDungeon().getCurrentRoom().getMonster() != null) {
             combatController.execute(new StartCombatInputData(dataAccess.getPlayerCharacter(),

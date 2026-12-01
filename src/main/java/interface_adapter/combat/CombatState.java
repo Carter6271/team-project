@@ -1,7 +1,6 @@
 package interface_adapter.combat;
 
 public class CombatState {
-    private String characterName = "";
     private String monsterName = "";
 
     private int characterHealth;
@@ -9,16 +8,9 @@ public class CombatState {
 
     private String message = "";
 
+    private boolean isPlayerTurn;
     private boolean combatFinished;
     private boolean characterWon;
-
-    public String getCharacterName() {
-        return characterName;
-    }
-
-    public void setCharacterName(String characterName) {
-        this.characterName = characterName;
-    }
 
     public String getMonsterName() {
         return monsterName;
@@ -51,6 +43,10 @@ public class CombatState {
     public void setMessage(String message) {
         this.message = message;
     }
+
+    public boolean isPlayerTurn() {return isPlayerTurn;}
+
+    public void setPlayerTurn(boolean playerTurn) {isPlayerTurn = playerTurn;}
 
     public boolean isCombatFinished() {
         return combatFinished;

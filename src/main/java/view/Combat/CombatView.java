@@ -1,9 +1,10 @@
 package view.Combat;
 
+import interface_adapter.combat.CombatActionController;
 import interface_adapter.combat.CombatState;
 import interface_adapter.combat.CombatViewModel;
 import interface_adapter.combat.CombatViewModelListener;
-import interface_adapter.combat.StartCombatController;
+import use_case.combat.CombatAction.CombatActionInputData;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -31,8 +32,7 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     /** Where this view gets its data from. */
     private final CombatViewModel viewModel;
 
-    /** Called when the player starts combat. */
-    private StartCombatController startCombatController;
+    private CombatActionController combatActionController;
 
     // ----- Swing components -----
 
@@ -66,19 +66,15 @@ public class CombatView extends JPanel implements CombatViewModelListener{
         add(buildCombatantsPanel(), BorderLayout.CENTER);
         add(buildBottomPanel(), BorderLayout.SOUTH);
 
-        //wireActions();
+        wireActions();
 
         // Display the initial state.
         setFields(viewModel.getState());
     }
 
-    /**
-     * Gives this view its Combat controller.
-     *
-     * @param combatController the controller
-     */
-    public void setCombatController(StartCombatController combatController) {
-        this.startCombatController = combatController;
+    /** Gives this view the controller used for actions during combat. */
+    public void setCombatController(CombatActionController combatController) {
+        this.combatActionController = combatController;
     }
 
     /**
@@ -181,13 +177,13 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     /**
      * Connects the attack button to the controller.
      */
-    //private void wireActions() {
-    //    attackButton.addActionListener(e -> {
-    //        if (combatController != null) {
-    //            combatController.execute();
-    //        }
-    //    });
-    //}
+    private void wireActions() {
+        attackButton.addActionListener(e -> {
+            if (combatActionController != null) {
+                combatActionController.execute(new CombatActionInputData());
+            }
+        });
+    }
 
     // =========================================================================
     // Updates from the view model
@@ -208,7 +204,6 @@ public class CombatView extends JPanel implements CombatViewModelListener{
      * @param state the current combat state
      */
     private void setFields(CombatState state) {
-        characterNameLabel.setText(state.getCharacterName());
         characterHealthLabel.setText("Health: " + state.getCharacterHealth());
 
         monsterNameLabel.setText(state.getMonsterName());
@@ -219,7 +214,8 @@ public class CombatView extends JPanel implements CombatViewModelListener{
                 combatLogArea.getDocument().getLength()
         );
 
-        attackButton.setEnabled(!state.isCombatFinished());
+        boolean combatStarted = !state.getMonsterName().isEmpty();
+        attackButton.setEnabled(combatStarted && !state.isCombatFinished());
 
         if (state.isCombatFinished()) {
             if (state.isCharacterWon()) {

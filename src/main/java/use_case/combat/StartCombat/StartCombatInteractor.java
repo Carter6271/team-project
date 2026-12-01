@@ -25,17 +25,30 @@ public class StartCombatInteractor implements StartCombatInputBoundary {
     public void execute(StartCombatInputData inputData) {
         PlayerCharacter character = inputData.getCharacter();
         Monster monster = inputData.getMonster();
+        int playerInitiative = diceRoller.roll(20) + (character.getStats().getDexterity() - 10);
+        int monsterInitiative = diceRoller.roll(20) + (monster.getStats().getDexterity() - 10);
+        boolean playerTurn = playerInitiative >= monsterInitiative;
+        StringBuilder message = new StringBuilder();
 
-        if (!character.isAlive() || !monster.isAlive()) {
-            //TODO display error
+        message.append("You started combat with ").append(monster.getName());
+        if (playerTurn)  {
+            message.append("\n You got a ")
+                    .append(playerInitiative)
+                    .append(" and monster got a ")
+                    .append(monsterInitiative)
+                    .append(" on intitiative. You go first!");
+        } else {
+            message.append("\n You got a ")
+                    .append(playerInitiative)
+                    .append(" and monster got a ")
+                    .append(monsterInitiative)
+                    .append(" on intitiative. Monster goes first!");
         }
-
-        CombatEncounter combat = new CombatEncounter(character, monster);
-
         StartCombatOutputData outputData = new StartCombatOutputData(monster.getName(),
                                                             character.getHealth(), monster.getCurrentHealth(),
-                                                            "You started combat with " + monster.getName(),
+                                                            message.toString(),
                                                             false, false);
+
         presenter.prepareSuccessView(outputData);
     }
 }
