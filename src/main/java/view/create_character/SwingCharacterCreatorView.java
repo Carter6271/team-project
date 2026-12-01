@@ -1,13 +1,11 @@
 package view.create_character;
 
-import entity.characters.CharacterClass;
-import entity.characters.PlayerCharacter;
-import entity.characters.Race;
 import interface_adapter.create_character.CreateCharacterController;
+import entity.characters.CharacterClass;
+import entity.characters.Race;
 import java.awt.GridLayout;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import java.util.function.Consumer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
@@ -24,12 +22,9 @@ public final class SwingCharacterCreatorView implements CharacterCreatorDisplay 
   private final JComboBox<Race> raceChoices = new JComboBox<>();
   private final JComboBox<CharacterClass> classChoices = new JComboBox<>();
   private final JButton createButton = new JButton("Create character");
-  private final JButton startGameButton = new JButton("Start game");
   private final JLabel status = new JLabel("Loading races and classes from the D&D 5e API...");
   private final JLabel result = new JLabel("Choose a race and class for your new character.");
   private CreateCharacterController controller;
-  private Consumer<PlayerCharacter> startGameHandler;
-  private PlayerCharacter createdCharacter;
 
   /** Builds the character-creator window and retains the catalog provider. */
   public SwingCharacterCreatorView(CatalogGateway catalog) {
@@ -48,14 +43,6 @@ public final class SwingCharacterCreatorView implements CharacterCreatorDisplay 
     this.controller = controller;
   }
 
-  /** Supplies the action used to launch the game with the created character. */
-  public void setStartGameHandler(Consumer<PlayerCharacter> startGameHandler) {
-    if (startGameHandler == null) {
-      throw new IllegalArgumentException("Start game handler required");
-    }
-    this.startGameHandler = startGameHandler;
-  }
-
   /** Shows the window and starts loading race and class options. */
   public void showWindow() {
     frame.setVisible(true);
@@ -68,18 +55,6 @@ public final class SwingCharacterCreatorView implements CharacterCreatorDisplay 
     result.setText(characterResult);
     status.setText("Character created.");
     createButton.setEnabled(true);
-  }
-
-  /** Updates the result and stores the character for the start-game action. */
-  @Override
-  public void showCharacterCreated(String characterResult, PlayerCharacter character) {
-    if (character == null) {
-      showError("Could not start the game because the created character is missing.");
-      return;
-    }
-    createdCharacter = character;
-    showCharacterCreated(characterResult);
-    startGameButton.setVisible(true);
   }
 
   /** Shows an error in the status label and allows the user to retry. */
@@ -107,10 +82,6 @@ public final class SwingCharacterCreatorView implements CharacterCreatorDisplay 
     createButton.addActionListener(event -> createCharacter());
     content.add(new JLabel());
     content.add(createButton);
-    content.add(new JLabel());
-    startGameButton.setVisible(false);
-    startGameButton.addActionListener(event -> startGame());
-    content.add(startGameButton);
     content.add(new JLabel("Result:"));
     content.add(result);
     content.add(new JLabel("Status:"));
@@ -165,8 +136,6 @@ public final class SwingCharacterCreatorView implements CharacterCreatorDisplay 
     }
 
     createButton.setEnabled(false);
-    createdCharacter = null;
-    startGameButton.setVisible(false);
     status.setText("Creating character...");
     new SwingWorker<Void, Void>() {
       /** Sends the selected race and class to the controller in the background. */
@@ -192,16 +161,6 @@ public final class SwingCharacterCreatorView implements CharacterCreatorDisplay 
         }
       }
     }.execute();
-  }
-
-  /** Launches Explore with this exact character instance. */
-  private void startGame() {
-    if (createdCharacter == null || startGameHandler == null) {
-      showError("The game cannot be started until a character has been created.");
-      return;
-    }
-    startGameHandler.accept(createdCharacter);
-    frame.dispose();
   }
 
   private static final class CatalogOptions {
