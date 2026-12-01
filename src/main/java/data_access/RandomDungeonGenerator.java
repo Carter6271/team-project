@@ -100,7 +100,9 @@ public class RandomDungeonGenerator implements FloorGenerator {
 
     /** Creates a generator that uses the D&D 5e API. */
     public RandomDungeonGenerator() {
-        this(new Dnd5eItemDataAccessObject(), new Dnd5eCatalogGateway(), new Random());
+        // A fixed seed: floors 2, 3, ... are the same every time the game starts.
+        // or use new Random() to make every run different again.
+        this(new Dnd5eItemDataAccessObject(), new Dnd5eCatalogGateway(), new Random(207));
     }
 
     /**
