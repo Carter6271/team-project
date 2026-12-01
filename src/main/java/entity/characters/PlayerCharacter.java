@@ -7,10 +7,9 @@ import static java.lang.Math.max;
  * race, character class, and stats.
  */
 public class PlayerCharacter {
-    private String name;
     private int health;
     private int maxHealth;
-    private int armourClass;
+    private int armorClass;
     private final Race race;
     private final CharacterClass characterClass;
     private final Stats stats;
@@ -27,7 +26,7 @@ public class PlayerCharacter {
       this.stats = characterClass.getBaseStats().plus(race.getBonuses());
       this.maxHealth = this.stats.getConstitution() * 3;
       this.health = this.maxHealth;
-      this.armourClass = 10 + (this.stats.getDexterity() / 2);
+      this.armorClass = 10 + (this.stats.getDexterity() / 2);
   }
 
     public void takeDamage(int damage) { health = max(0, health - damage);}
@@ -36,9 +35,17 @@ public class PlayerCharacter {
 
     public int getHealth() {return health;}
 
-    public int getArmourClass() { return armourClass;}
+    public int getArmorClass() { return armorClass;}
 
-    public String getName() {return name;}
+      /** Returns the character's race. */
+    public Race getRace() {
+        return race;
+    }
+
+      /** Returns the character's class. */
+    public CharacterClass getCharacterClass() {
+        return characterClass;
+    }
 
     /**
    * Returns the player character's saved stats.
@@ -47,5 +54,13 @@ public class PlayerCharacter {
    */
   public Stats getStats() {
     return stats;
+  }
+
+  /** Returns the stat used to attack for the player character. */
+  public int getAttackingStat() {
+    return max(
+        max(max(stats.getStrength(), stats.getDexterity()),
+            max(stats.getConstitution(), stats.getIntelligence())),
+        max(stats.getWisdom(), stats.getCharisma()));
   }
 }

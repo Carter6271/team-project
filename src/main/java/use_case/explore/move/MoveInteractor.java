@@ -4,6 +4,8 @@ import entity.Direction;
 import entity.Dungeon;
 import entity.Inventory;
 import entity.Room;
+import use_case.combat.StartCombat.StartCombatInputBoundary;
+import use_case.combat.StartCombat.StartCombatInputData;
 import use_case.explore.ExploreDataAccessInterface;
 
 /**
@@ -18,7 +20,8 @@ public class MoveInteractor implements MoveInputBoundary {
     private final ExploreDataAccessInterface dataAccess;
     /** Who to report results to. */
     private final MoveOutputBoundary presenter;
-
+    /** Allows access to combat transition*/
+    private final StartCombatInputBoundary combatInteractor;
     /**
      * Creates the interactor. Both dependencies are interfaces, so tests can pass
      * in fakes.
@@ -26,9 +29,11 @@ public class MoveInteractor implements MoveInputBoundary {
      * @param dataAccess where to get the game state
      * @param presenter  where to send the results
      */
-    public MoveInteractor(ExploreDataAccessInterface dataAccess, MoveOutputBoundary presenter) {
+    public MoveInteractor(ExploreDataAccessInterface dataAccess, MoveOutputBoundary presenter,
+                          StartCombatInputBoundary combatInteractor) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
+        this.combatInteractor = combatInteractor;
     }
 
     /**
@@ -59,6 +64,10 @@ public class MoveInteractor implements MoveInputBoundary {
         MoveOutputData outputData = buildOutput(dungeon, dataAccess.getInventory());
         if (next.monsterPresent()) {
             // Extension 4a: there is a monster, so hand over to Combat (Use Case 3).
+            combatInteractor.execute(new StartCombatInputData(
+                    dataAccess.getPlayerCharacter(),
+                    next.getMonster()
+            ));
             presenter.prepareCombatView(outputData);
         }
         else {
@@ -77,6 +86,10 @@ public class MoveInteractor implements MoveInputBoundary {
         MoveOutputData outputData = buildOutput(dungeon, dataAccess.getInventory());
         // A saved game could put the player in a room with a monster, so check here too.
         if (dungeon.getCurrentRoom().monsterPresent()) {
+            combatInteractor.execute(new StartCombatInputData(
+                    dataAccess.getPlayerCharacter(),
+                    dungeon.getCurrentRoom().getMonster()
+            ));
             presenter.prepareCombatView(outputData);
         }
         else {

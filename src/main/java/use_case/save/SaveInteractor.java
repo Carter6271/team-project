@@ -12,19 +12,24 @@ public class SaveInteractor implements SaveInputBoundary {
     @Override
     public void execute(SaveInputData inputData) {
         String username = inputData.getUsername();
-        int deepestFloor = inputData.getDeepestFloor();
+        String raceName = inputData.getRaceName();
+        String className = inputData.getClassName();
 
         if (username == null || username.isEmpty()) {
             presenter.prepareFailView("Username is empty");
             return;
         }
-        int deepest = deepestFloor;
+        if (raceName == null || raceName.isEmpty() || className == null || className.isEmpty()) {
+            presenter.prepareFailView("Character race and class are required");
+            return;
+        }
+
+        int deepest = inputData.getDeepestFloor();
         if (dataAccess.hasSave(username)) {
             deepest = Math.max(deepest, dataAccess.getDeepestFloor(username));
         }
-        dataAccess.saveDeepestFloor(username, deepest);
-        SaveOutputData outputData = new SaveOutputData(username, deepest);
-        presenter.prepareSuccessView(outputData);
-        }
 
+        dataAccess.saveGame(username, deepest, raceName, className, inputData.getHealth());
+        presenter.prepareSuccessView(new SaveOutputData(username, deepest));
     }
+}

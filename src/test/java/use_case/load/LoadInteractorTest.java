@@ -11,9 +11,15 @@ class LoadInteractorTest {
 
     private static class InMemoryLoadDataAccess implements LoadDataAccessInterface {
         private final Map<String, Integer> floors = new HashMap<>();
+        private final Map<String, String> races = new HashMap<>();
+        private final Map<String, String> classes = new HashMap<>();
+        private final Map<String, Integer> healths = new HashMap<>();
 
-        void put(String username, int floor) {   // helper for setting up tests
+        void put(String username, int floor, String raceName, String className, int health) {
             floors.put(username, floor);
+            races.put(username, raceName);
+            classes.put(username, className);
+            healths.put(username, health);
         }
 
         @Override
@@ -24,6 +30,21 @@ class LoadInteractorTest {
         @Override
         public int getDeepestFloor(String username) {
             return floors.get(username);
+        }
+
+        @Override
+        public String getRaceName(String username) {
+            return races.get(username);
+        }
+
+        @Override
+        public String getClassName(String username) {
+            return classes.get(username);
+        }
+
+        @Override
+        public int getHealth(String username) {
+            return healths.get(username);
         }
     }
 
@@ -45,7 +66,7 @@ class LoadInteractorTest {
     @Test
     void loadsExistingSave() {
         InMemoryLoadDataAccess dataAccess = new InMemoryLoadDataAccess();
-        dataAccess.put("darius", 5);
+        dataAccess.put("darius", 5, "Elf", "Wizard", 20);
         RecordingPresenter presenter = new RecordingPresenter();
         LoadInteractor interactor = new LoadInteractor(dataAccess, presenter);
 
@@ -54,6 +75,9 @@ class LoadInteractorTest {
         assertNull(presenter.errorMessage);
         assertEquals("darius", presenter.successData.getUsername());
         assertEquals(5, presenter.successData.getFloor());
+        assertEquals("Elf", presenter.successData.getRaceName());
+        assertEquals("Wizard", presenter.successData.getClassName());
+        assertEquals(20, presenter.successData.getHealth());
     }
 
     @Test

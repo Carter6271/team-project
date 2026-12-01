@@ -307,3 +307,7 @@ Use case 4:
 ---
 ## Notes
 [Any additional project information.]
+Dungeon map so far:
+<img width="1198" height="1162" alt="image" src="https://github.com/user-attachments/assets/9679d0ba-b4d5-40f9-b702-9608971dd585" />
+
+

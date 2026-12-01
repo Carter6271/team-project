@@ -1,13 +1,13 @@
-package use_case.combat;
+package use_case.combat.StartCombat;
 
 import entity.characters.Monster;
 import entity.characters.PlayerCharacter;
 
-public class CombatInputData {
+public class StartCombatInputData {
     private final PlayerCharacter character;
     private final Monster monster;
 
-    public CombatInputData(PlayerCharacter character, Monster monster) {
+    public StartCombatInputData(PlayerCharacter character, Monster monster) {
         this.character = character;
         this.monster = monster;
     }

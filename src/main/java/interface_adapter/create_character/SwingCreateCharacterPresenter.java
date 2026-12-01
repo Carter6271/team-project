@@ -28,7 +28,8 @@ public final class SwingCreateCharacterPresenter implements CreateCharacterOutpu
             + "</b><br>"
             + response.getStats()  // note Stats.toString() is implicitly called here
             + "</html>";
-    SwingUtilities.invokeLater(() -> display.showCharacterCreated(characterResult));
+    SwingUtilities.invokeLater(
+        () -> display.showCharacterCreated(characterResult, response.getCharacter()));
   }
 
   /** Schedules an error message to be displayed on Swing's event thread. */

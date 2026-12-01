@@ -4,11 +4,20 @@ import data_access.RandomDungeonGenerator;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.explore.DescendController;
 import interface_adapter.explore.DescendPresenter;
+import data_access.InMemoryCombatDataAccessObject;
+import interface_adapter.ViewManagerModel;
+import interface_adapter.combat.StartCombatController;
+import interface_adapter.combat.CombatActionController;
+import interface_adapter.combat.CombatPresenter;
+import interface_adapter.combat.CombatViewModel;
 import interface_adapter.explore.ExploreViewModel;
 import interface_adapter.explore.MoveController;
 import interface_adapter.explore.MovePresenter;
 import interface_adapter.explore.PickUpItemController;
 import interface_adapter.explore.PickUpItemPresenter;
+import use_case.combat.StartCombat.StartCombatInputData;
+import use_case.combat.CombatAction.CombatActionInputBoundary;
+import use_case.combat.CombatAction.CombatActionInteractor;
 import use_case.explore.ExploreDataAccessInterface;
 import use_case.explore.FloorGenerator;
 import use_case.explore.descend.DescendInteractor;
@@ -16,16 +25,17 @@ import use_case.explore.move.MoveInputBoundary;
 import use_case.explore.move.MoveInteractor;
 import use_case.explore.pick_up_item.PickUpItemInputBoundary;
 import use_case.explore.pick_up_item.PickUpItemInteractor;
+import use_case.combat.CombatDataAccessInterface;
+import use_case.combat.StartCombat.StartCombatInputBoundary;
+import use_case.combat.StartCombat.StartCombatInteractor;
+import data_access.RandomDiceRoller;
 import view.ExploreView;
+import view.Combat.CombatView;
 import view.ViewManager;
 
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Font;
 
 /**
  * Wires up the Explore use case (Use Case 2). Copy the addExploreView() and
@@ -48,6 +58,8 @@ public class ExploreAppBuilder {
     // Created by the add...() methods below.
     private ExploreViewModel exploreViewModel;
     private ExploreView exploreView;
+    private CombatViewModel combatViewModel;
+    private CombatView combatView;
     private MoveController moveController;
     /** Builds floors 2, 3, ... when the player goes down the stairs. */
     private FloorGenerator floorGenerator;
@@ -89,20 +101,11 @@ public class ExploreAppBuilder {
         return this;
     }
 
-    /**
-     * Adds a placeholder screen until the combat view (Use Case 3) is merged in.
-     *
-     * @return this builder, for chaining
-     */
-    public ExploreAppBuilder addPlaceholderCombatView() {
-        JPanel combat = new JPanel(new BorderLayout());
-        JLabel label = new JLabel("<html><center>Combat (Use Case 3) starts here.<br>"
-                + "This is a placeholder for the combat view.</center></html>",
-                SwingConstants.CENTER);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 16f));
-        combat.add(label, BorderLayout.CENTER);
-        // Use the same name MovePresenter switches to.
-        cardPanel.add(combat, MovePresenter.COMBAT_VIEW_NAME);
+    /** Adds the Combat screen and registers it with the shared card layout. */
+    public ExploreAppBuilder addCombatView() {
+        combatViewModel = new CombatViewModel();
+        combatView = new CombatView(combatViewModel, exploreViewModel);
+        cardPanel.add(combatView, combatView.getViewName());
         return this;
     }
 
@@ -113,9 +116,27 @@ public class ExploreAppBuilder {
      * @return this builder, for chaining
      */
     public ExploreAppBuilder addExploreUseCases() {
+        // Combat is started by Move when it enters a room containing a monster.
+        if (combatViewModel == null) addCombatView();
+        CombatPresenter combatPresenter = new CombatPresenter(combatViewModel);
+        CombatDataAccessInterface combatDataAccess = new InMemoryCombatDataAccessObject();
+        CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor(combatDataAccess,
+                combatPresenter, new RandomDiceRoller());
+        StartCombatInputBoundary startCombatInteractor = new StartCombatInteractor(
+                combatDataAccess, combatPresenter, new RandomDiceRoller());
+        StartCombatController combatController = new StartCombatController(startCombatInteractor);
+
+        // Combat actions are handled by their own interactor after combat starts.
+        combatView.setCombatController(new CombatActionController(combatActionInteractor));
+
+        if (dataAccess.getDungeon().getCurrentRoom().getMonster() != null) {
+            combatController.execute(new StartCombatInputData(dataAccess.getPlayerCharacter(),
+                    dataAccess.getDungeon().getCurrentRoom().getMonster()));
+        }
         // Move: presenter -> interactor -> controller -> view.
         MovePresenter movePresenter = new MovePresenter(exploreViewModel, viewManagerModel);
-        MoveInputBoundary moveInteractor = new MoveInteractor(dataAccess, movePresenter);
+
+        MoveInputBoundary moveInteractor = new MoveInteractor(dataAccess, movePresenter, startCombatInteractor);
         moveController = new MoveController(moveInteractor);
         exploreView.setMoveController(moveController);
 

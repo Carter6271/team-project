@@ -49,6 +49,18 @@ public final class DungeonFactory {
     }
 
     /**
+     * Builds the first floor using the given monster source, and loads items from
+     * the D&D 5e API. Kept so callers that only have a CatalogGateway (like
+     * ExploreMain) still work.
+     *
+     * @param catalog where to load monsters from
+     * @return the first floor, with the character at the Entrance
+     */
+    public static Dungeon createFloorOne(CatalogGateway catalog) {
+        return createFloorOne(new Dnd5eItemDataAccessObject(), catalog);
+    }
+  
+    /**
      * Builds the first floor, loading its contents from the given sources.
      * Tests use this to pass in fake sources instead of the real API.
      *
@@ -124,6 +136,7 @@ public final class DungeonFactory {
                 Arrays.asList(entrance, hall, armory, library, shrine, goblinDen),
                 entrance);
     }
+  
 
     /**
      * Loads an item, or uses the fallback if loading fails.
