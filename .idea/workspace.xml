@@ -5,20 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b7ba1869-bd57-4f10-b475-319ea81fb5b8" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/ExploreAppBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/ExploreAppBuilder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/entity/characters/PlayerCharacter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/characters/PlayerCharacter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/interface_adapter/combat/CombatController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/interface_adapter/combat/StartCombatController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/interface_adapter/combat/CombatPresenter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/interface_adapter/combat/CombatPresenter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/interface_adapter/combat/CombatViewModel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/interface_adapter/combat/CombatViewModel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/interface_adapter/explore/MovePresenter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/interface_adapter/explore/MovePresenter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatInputBoundary.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatInputBoundary.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatInputData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatInputData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatInteractor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatInteractor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatOutputBoundary.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatOutputBoundary.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatOutputData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatOutputData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/explore/move/MoveInteractor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/explore/move/MoveInteractor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/view/Combat/CombatView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/view/Combat/CombatView.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionInputBoundary.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionInputData.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionInteractor.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionOutputBoundary.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionOutputData.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,8 +19,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="Interface" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -59,61 +50,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000001263562182" />
-      <entry key="S2" value="1.018853811245637" />
-      <entry key="S5" value="1.2042488697389493" />
-      <entry key="S10" value="1.451939011083298" />
-      <entry key="S30" value="1.7674085089840703" />
-      <entry key="S60" value="1.87601855515969" />
-      <entry key="M2" value="1.935958628978913" />
-      <entry key="M5" value="1.9739037185893324" />
-      <entry key="M10" value="2.0048009466437655" />
-      <entry key="M15" value="2.1642310017410247" />
-      <entry key="M30" value="4.29211266982268" />
-      <entry key="H1" value="12.501123740382235" />
-      <entry key="H2" value="26.00911296745183" />
-      <entry key="H4" value="44.42897631583636" />
-      <entry key="D1" value="701.5346274748659" />
-      <entry key="W1" value="1808.962928110159" />
+      <entry key="MS100" value="1.582366793234228" />
+      <entry key="MS500" value="1.8975100506672615" />
+      <entry key="S2" value="1.9733293741582383" />
+      <entry key="S5" value="1.9892451553577075" />
+      <entry key="S10" value="1.9946080410887717" />
+      <entry key="S30" value="2.0049770311312742" />
+      <entry key="S60" value="2.9794107318403427" />
+      <entry key="M2" value="13.969169092287293" />
+      <entry key="M5" value="56.03257968629073" />
+      <entry key="M10" value="91.4078038641841" />
+      <entry key="M15" value="107.86277383190894" />
+      <entry key="M30" value="128.95975223776975" />
+      <entry key="H1" value="147.52144372531413" />
+      <entry key="H2" value="166.68732195295814" />
+      <entry key="H4" value="188.249522637367" />
+      <entry key="D1" value="845.9559174564034" />
+      <entry key="W1" value="1955.7571211437257" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="1.7075E-320" />
-      <entry key="S10" value="2.5703078717013356E-160" />
-      <entry key="S30" value="1.6284410568462362E-53" />
-      <entry key="S60" value="9.404168250411832E-27" />
-      <entry key="M2" value="2.8217151631418197E-13" />
-      <entry key="M5" value="4.464095217352964E-5" />
-      <entry key="M10" value="0.02818756404896186" />
-      <entry key="M15" value="0.2582494892269694" />
-      <entry key="M30" value="2.590157657576404" />
-      <entry key="H1" value="8.764673702274294" />
-      <entry key="H2" value="16.556841535837368" />
-      <entry key="H4" value="22.99382259889944" />
-      <entry key="D1" value="34.13220360280518" />
-      <entry key="W1" value="40.41987320623305" />
+      <entry key="MS500" value="3.079951495941724E-244" />
+      <entry key="S2" value="1.961904750744708E-61" />
+      <entry key="S5" value="7.794886572264265E-25" />
+      <entry key="S10" value="1.2545964094405708E-12" />
+      <entry key="S30" value="1.9149141720658242E-4" />
+      <entry key="S60" value="0.023035079619416227" />
+      <entry key="M2" value="0.2597462218261127" />
+      <entry key="M5" value="1.1239271290646022" />
+      <entry key="M10" value="1.850226735788784" />
+      <entry key="M15" value="2.3311421746094227" />
+      <entry key="M30" value="4.64484832846958" />
+      <entry key="H1" value="10.652875217304837" />
+      <entry key="H2" value="18.587501913439624" />
+      <entry key="H4" value="25.33577119171504" />
+      <entry key="D1" value="36.97260325584653" />
+      <entry key="W1" value="43.39309264461903" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.018971795068672605" />
-      <entry key="MS500" value="0.45250332867301885" />
-      <entry key="S2" value="0.8378313303057112" />
-      <entry key="S5" value="1.1227332662246816" />
-      <entry key="S10" value="1.4071846835780983" />
-      <entry key="S30" value="1.750935616602753" />
-      <entry key="S60" value="1.867521712636712" />
-      <entry key="M2" value="1.9316388447627244" />
-      <entry key="M5" value="1.9722021819012665" />
-      <entry key="M10" value="2.0320270053440637" />
-      <entry key="M15" value="2.4213676957445784" />
-      <entry key="M30" value="6.879207944733448" />
-      <entry key="H1" value="21.260729925697063" />
-      <entry key="H2" value="42.56107765047455" />
-      <entry key="H4" value="67.41935786016124" />
-      <entry key="D1" value="735.6657492085892" />
-      <entry key="W1" value="1849.3825438033623" />
+      <entry key="MS100" value="0.661734344995412" />
+      <entry key="MS500" value="1.2081595612122145" />
+      <entry key="S2" value="1.7119707348925959" />
+      <entry key="S5" value="1.8746644981971292" />
+      <entry key="S10" value="1.9355027568674132" />
+      <entry key="S30" value="1.9850444949859287" />
+      <entry key="S60" value="2.9920065787074988" />
+      <entry key="M2" value="14.221829683446018" />
+      <entry key="M5" value="57.1507290663415" />
+      <entry key="M10" value="93.2538253914246" />
+      <entry key="M15" value="110.19039964196116" />
+      <entry key="M30" value="133.60053547898846" />
+      <entry key="H1" value="158.16891158678723" />
+      <entry key="H2" value="185.26975958201422" />
+      <entry key="H4" value="213.5817197001072" />
+      <entry key="D1" value="882.9274059779407" />
+      <entry key="W1" value="1999.1499510522212" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
