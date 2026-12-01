@@ -22,7 +22,11 @@ public class LoadInteractor implements LoadInputBoundary {
             return;
         }
 
-        int floor = dataAccess.getDeepestFloor(username);
-        presenter.prepareSuccessView(new LoadOutputData(username, floor));
+        presenter.prepareSuccessView(new LoadOutputData(
+                username,
+                dataAccess.getDeepestFloor(username),
+                dataAccess.getRaceName(username),
+                dataAccess.getClassName(username),
+                dataAccess.getHealth(username)));
     }
 }

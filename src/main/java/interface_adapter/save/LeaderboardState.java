@@ -3,7 +3,7 @@ package interface_adapter.save;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SaveState {
+public class LeaderboardState {
     private String message = "";
     private boolean error = false;
     private List<String> leaderboardLines = new ArrayList<>();
