@@ -100,12 +100,13 @@ public class ExploreAppBuilder {
         if (combatViewModel == null) addCombatView();
         CombatPresenter combatPresenter = new CombatPresenter(combatViewModel);
         CombatDataAccessInterface combatDataAccess = new InMemoryCombatDataAccessObject();
+        CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor(combatDataAccess,
+                combatPresenter, new RandomDiceRoller());
         StartCombatInputBoundary startCombatInteractor = new StartCombatInteractor(
                 combatDataAccess, combatPresenter, new RandomDiceRoller());
         StartCombatController combatController = new StartCombatController(startCombatInteractor);
 
         // Combat actions are handled by their own interactor after combat starts.
-        CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor(combatDataAccess);
         combatView.setCombatController(new CombatActionController(combatActionInteractor));
 
         if (dataAccess.getDungeon().getCurrentRoom().getMonster() != null) {

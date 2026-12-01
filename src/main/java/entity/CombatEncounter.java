@@ -7,10 +7,12 @@ public class CombatEncounter {
     private PlayerCharacter character;
     private Monster monster;
     private boolean isDone;
+    private boolean isPlayerTurn;
 
-    public CombatEncounter(PlayerCharacter character, Monster monster) {
+    public CombatEncounter(PlayerCharacter character, Monster monster, boolean isPlayerTurn) {
         this.character = character;
         this.monster = monster;
+        this.isPlayerTurn = isPlayerTurn;
         this.isDone = false;
     }
 
@@ -20,6 +22,14 @@ public class CombatEncounter {
 
     public Monster getMonster() {
         return monster;
+    }
+
+    public void setPlayerTurn(boolean playerTurn) {
+        isPlayerTurn = playerTurn;
+    }
+
+    public boolean isPlayerTurn() {
+        return isPlayerTurn;
     }
 
     public boolean isDone() {
