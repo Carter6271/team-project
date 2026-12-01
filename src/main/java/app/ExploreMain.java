@@ -1,8 +1,9 @@
 package app;
 
-import data_access.InMemoryExploreDataAccessObject;
 import data_access.DungeonFactory;
+import data_access.InMemoryExploreDataAccessObject;
 import entity.Inventory;
+import entity.characters.PlayerCharacter;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -22,18 +23,36 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> {
-            // Game state: the sample floor plus an empty inventory.
-            InMemoryExploreDataAccessObject dataAccess = new InMemoryExploreDataAccessObject(
-                    DungeonFactory.createFloorOne(), new Inventory(INVENTORY_CAPACITY));
+        SwingUtilities.invokeLater(() -> showExplore(null));
+    }
 
-            // Build the window step by step, then show it.
-            JFrame frame = new ExploreAppBuilder(dataAccess)
-                    .addExploreView()
-                    .addPlaceholderCombatView()
-                    .addExploreUseCases()
-                    .build();
-            frame.setVisible(true);
-        });
+    /** Opens the Explore program with the character created by the character creator. */
+    public static void startGame(PlayerCharacter character) {
+        if (character == null) {
+            throw new IllegalArgumentException("Player character required");
+        }
+        SwingUtilities.invokeLater(() -> showExplore(character));
+    }
+
+    private static void showExplore(PlayerCharacter character) {
+        InMemoryExploreDataAccessObject dataAccess =
+                new InMemoryExploreDataAccessObject(
+                        DungeonFactory.createFloorOne(),
+                        new Inventory(INVENTORY_CAPACITY),
+                        character);
+
+        JFrame frame = new ExploreAppBuilder(dataAccess)
+                .addExploreView()
+                .addPlaceholderCombatView()
+                .addExploreUseCases()
+                .build();
+        if (character != null) {
+            frame.setTitle(
+                    "D&D Dungeon Crawler - Explore - "
+                            + character.getRace().getName()
+                            + " "
+                            + character.getCharacterClass().getName());
+        }
+        frame.setVisible(true);
     }
 }
