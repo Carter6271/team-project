@@ -81,7 +81,7 @@ public class SaveLeaderboardView extends JPanel implements SaveViewModelListener
             messageLabel.setText("Floor must be a whole number.");
             return;
         }
-        saveController.execute(usernameField.getText().trim(), floor);
+        saveController.execute(usernameField.getText().trim(), floor, "Human", "Fighter", 10);
         leaderboardController.execute();   // refresh the list after saving
     }
 

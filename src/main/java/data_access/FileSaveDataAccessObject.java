@@ -4,7 +4,6 @@ import entity.LeaderboardEntry;
 import use_case.leaderboard.LeaderboardDataAccessInterface;
 import use_case.load.LoadDataAccessInterface;
 import use_case.save.SaveDataAccessInterface;
-import use_case.load.LoadDataAccessInterface;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -18,16 +17,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Stores each player's deepest floor in a CSV file, so saves survive closing the game.
+ * Stores each player's save in a CSV file, so saves survive closing the game.
+ * One row per player: username, deepest floor, race, class, health.
  */
 public class FileSaveDataAccessObject implements SaveDataAccessInterface,
-                                                 LeaderboardDataAccessInterface,
-                                                 LoadDataAccessInterface {
+        LeaderboardDataAccessInterface,
+        LoadDataAccessInterface {
 
-    private static final String HEADER = "username, deepestFloor";
+    private static final String HEADER = "username,deepestFloor,race,class,health";
 
     private final File csvFile;
+
+    // All four maps use the username as the key.
     private final Map<String, Integer> deepestFloors = new HashMap<>();
+    private final Map<String, String> raceNames = new HashMap<>();
+    private final Map<String, String> classNames = new HashMap<>();
+    private final Map<String, Integer> healths = new HashMap<>();
 
     /**
      * Opens the save file and loads any existing saves into memory.
@@ -40,7 +45,7 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         }
     }
 
-    /** Fills the map from the file, one line (one player) at a time. */
+    /** Fills the maps from the file, one line (one player) at a time. */
     private void readFile() {
         try (BufferedReader reader = new BufferedReader(new FileReader(csvFile))) {
             String header = reader.readLine();
@@ -49,27 +54,34 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
             }
 
             String row;
-            while ((row = reader.readLine()) != null) {  // readLine() returns null at the end
-                if (row.isEmpty()) {                     // skip blank lines
+            while ((row = reader.readLine()) != null) {
+                if (row.isEmpty()) {
                     continue;
                 }
-                String[] columns = row.split(","); // "darius, 5" -> ["darius", "5"]
+                // "darius,6,Elf,Wizard,20" -> ["darius", "6", "Elf", "Wizard", "20"]
+                String[] columns = row.split(",");
                 String username = columns[0];
-                int floor = Integer.parseInt(columns[1]);
-                deepestFloors.put(username, floor);
+                deepestFloors.put(username, Integer.parseInt(columns[1].trim()));
+                raceNames.put(username, columns[2]);
+                classNames.put(username, columns[3]);
+                healths.put(username, Integer.parseInt(columns[4].trim()));
             }
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
     }
 
-    /** Rewrites the whole file from the map. */
+    /** Rewrites the whole file from the maps. */
     private void writeFile() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(csvFile))) {
             writer.write(HEADER);
             writer.newLine();
-            for (Map.Entry<String, Integer> entry : deepestFloors.entrySet()) {
-                writer.write(entry.getKey() + "," + entry.getValue());
+            for (String username : deepestFloors.keySet()) {
+                writer.write(username + ","
+                        + deepestFloors.get(username) + ","
+                        + raceNames.get(username) + ","
+                        + classNames.get(username) + ","
+                        + healths.get(username));
                 writer.newLine();
             }
         } catch (IOException ex) {
@@ -77,7 +89,7 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         }
     }
 
-    // ----- SaveDataAccessInterface -----
+    // ----- shared by Save and Load -----
 
     @Override
     public boolean hasSave(String username) {
@@ -89,10 +101,32 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         return deepestFloors.get(username);
     }
 
+    // ----- SaveDataAccessInterface -----
+
     @Override
-    public void saveDeepestFloor(String username, int floor) {
+    public void saveGame(String username, int floor, String raceName, String className, int health) {
         deepestFloors.put(username, floor);
+        raceNames.put(username, raceName);
+        classNames.put(username, className);
+        healths.put(username, health);
         writeFile();
+    }
+
+    // ----- LoadDataAccessInterface -----
+
+    @Override
+    public String getRaceName(String username) {
+        return raceNames.get(username);
+    }
+
+    @Override
+    public String getClassName(String username) {
+        return classNames.get(username);
+    }
+
+    @Override
+    public int getHealth(String username) {
+        return healths.get(username);
     }
 
     // ----- LeaderboardDataAccessInterface -----

@@ -5,13 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b7ba1869-bd57-4f10-b475-319ea81fb5b8" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/app/ExploreMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/app/ExploreMain.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/data_access/DungeonFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/data_access/DungeonFactory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/entity/characters/Monster.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/characters/Monster.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/entity/characters/PlayerCharacter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/entity/characters/PlayerCharacter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/interface_adapter/Dnd5eCatalogGateway.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/interface_adapter/Dnd5eCatalogGateway.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/entity/CharacterEntitiesTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/entity/CharacterEntitiesTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/data_access/FileSaveDataAccessObject.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/data_access/FileSaveDataAccessObject.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/interface_adapter/save/SaveController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/interface_adapter/save/SaveController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/load/LoadDataAccessInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/load/LoadDataAccessInterface.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/load/LoadInteractor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/load/LoadInteractor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/load/LoadOutputData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/load/LoadOutputData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/save/SaveDataAccessInterface.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/save/SaveDataAccessInterface.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/save/SaveInputData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/save/SaveInputData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/use_case/save/SaveInteractor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/save/SaveInteractor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/view/SaveLeaderboardView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/view/SaveLeaderboardView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/use_case/load/LoadInteractorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/use_case/load/LoadInteractorTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/use_case/save/SaveInteractorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/use_case/save/SaveInteractorTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,61 +58,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.8479756401763296" />
-      <entry key="MS500" value="4.1961855657533125" />
-      <entry key="S2" value="11.088492491518874" />
-      <entry key="S5" value="25.494420372170044" />
-      <entry key="S10" value="46.05112277559628" />
-      <entry key="S30" value="79.55995177409936" />
-      <entry key="S60" value="93.15695621241632" />
-      <entry key="M2" value="101.69013807324738" />
-      <entry key="M5" value="126.73758241443863" />
-      <entry key="M10" value="193.12775283026673" />
-      <entry key="M15" value="260.150542161919" />
-      <entry key="M30" value="417.7829764995008" />
-      <entry key="H1" value="616.2580561902555" />
-      <entry key="H2" value="836.3947493282827" />
-      <entry key="H4" value="1036.6901622349305" />
-      <entry key="D1" value="1868.3476238126423" />
-      <entry key="W1" value="3073.110036816947" />
+      <entry key="MS100" value="6.103617617613182E-181" />
+      <entry key="MS500" value="2.6104211194184903E-36" />
+      <entry key="S2" value="6.110286924950011E-9" />
+      <entry key="S5" value="0.002505930770802826" />
+      <entry key="S10" value="0.21656207427619617" />
+      <entry key="S30" value="4.7163715311914975" />
+      <entry key="S60" value="10.38405865674459" />
+      <entry key="M2" value="16.48795626990188" />
+      <entry key="M5" value="39.99923906749404" />
+      <entry key="M10" value="98.7106922020206" />
+      <entry key="M15" value="163.31416366929122" />
+      <entry key="M30" value="330.521760574768" />
+      <entry key="H1" value="551.9346955877876" />
+      <entry key="H2" value="797.9441682283941" />
+      <entry key="H4" value="1020.9023526682108" />
+      <entry key="D1" value="1879.5219689894334" />
+      <entry key="W1" value="3093.324924559812" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="2.48437089073047E-140" />
-      <entry key="S10" value="2.674850414179983E-70" />
-      <entry key="S30" value="1.4052887369808465E-23" />
-      <entry key="S60" value="7.2087944374262446E-12" />
-      <entry key="M2" value="5.4762477522349294E-6" />
-      <entry key="M5" value="0.02036773903630912" />
-      <entry key="M10" value="0.36981403119730133" />
-      <entry key="M15" value="1.1204369482256349" />
-      <entry key="M30" value="4.952090162211633" />
-      <entry key="H1" value="15.830544239688402" />
-      <entry key="H2" value="35.22400640188708" />
-      <entry key="H4" value="57.53378273691707" />
-      <entry key="D1" value="95.55076607287423" />
-      <entry key="W1" value="109.03749991381294" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0000000000000009" />
+      <entry key="M2" value="1.000000056907504" />
+      <entry key="M5" value="1.0032780638027716" />
+      <entry key="M10" value="1.1483613153151653" />
+      <entry key="M15" value="1.6094605726509372" />
+      <entry key="M30" value="4.652310063738415" />
+      <entry key="H1" value="14.595193526914542" />
+      <entry key="H2" value="33.64250847671134" />
+      <entry key="H4" value="56.38540248752985" />
+      <entry key="D1" value="95.94663361238308" />
+      <entry key="W1" value="109.93874569139186" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.814382139941289" />
-      <entry key="MS500" value="4.177697239135173" />
-      <entry key="S2" value="11.075112751655887" />
-      <entry key="S5" value="25.48201663343974" />
-      <entry key="S10" value="46.03979784882606" />
-      <entry key="S30" value="79.55334902528246" />
-      <entry key="S60" value="93.15307674499064" />
-      <entry key="M2" value="101.68802095576966" />
-      <entry key="M5" value="126.75670226328471" />
-      <entry key="M10" value="193.49529784400426" />
-      <entry key="M15" value="261.2674894439478" />
-      <entry key="M30" value="422.7290247995256" />
-      <entry key="H1" value="632.0800657669777" />
-      <entry key="H2" value="871.6095765799811" />
-      <entry key="H4" value="1094.2164353093422" />
-      <entry key="D1" value="1963.8960764968936" />
-      <entry key="W1" value="3182.1470786686036" />
+      <entry key="MS100" value="4.340052154133643E-4" />
+      <entry key="MS500" value="0.21256854001604897" />
+      <entry key="S2" value="0.6790077814252607" />
+      <entry key="S5" value="0.8590475777786509" />
+      <entry key="S10" value="1.1419018588781797" />
+      <entry key="S30" value="5.689461088259998" />
+      <entry key="S60" value="11.369567838478083" />
+      <entry key="M2" value="17.480225632000298" />
+      <entry key="M5" value="40.99907869965806" />
+      <entry key="M10" value="99.85649414811365" />
+      <entry key="M15" value="164.92061953130283" />
+      <entry key="M30" value="335.16905767498304" />
+      <entry key="H1" value="566.5222801962168" />
+      <entry key="H2" value="831.578030344694" />
+      <entry key="H4" value="1077.2804558876694" />
+      <entry key="D1" value="1975.4662921607442" />
+      <entry key="W1" value="3203.2632109352558" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -117,6 +123,9 @@
   &quot;fromUser&quot;: false
 }</component>
   <component name="ProjectId" id="3MDSi5ehbbEsa7mG9IZ5diwKpet" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -130,13 +139,14 @@
     "Application.app.calogin.Main.executor": "Run",
     "Application.main.executor": "Run",
     "JUnit.All in TeamProject.executor": "Run",
+    "JUnit.java in TeamProject.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "#12 on use-case-3-NEW",
+    "git-widget-placeholder": "use-case-4-flow",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "node.js.detected.package.eslint": "true",
@@ -149,7 +159,7 @@
     "settings.editor.selected.configurable": "org.infernus.idea.checkstyle.global"
   }
 }]]></component>
-  <component name="RunManager" selected="Application.CreateCharacterMain">
+  <component name="RunManager">
     <configuration name="CreateCharacterMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="app.CreateCharacterMain" />
       <module name="TeamProject" />
@@ -166,19 +176,6 @@
     <configuration name="Main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="app.Main" />
       <module name="TeamProject" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="SaveMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="app.SaveMain" />
-      <module name="TeamProject" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="app.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -204,13 +201,21 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="java in TeamProject" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="TeamProject" />
+      <option name="TEST_OBJECT" value="directory" />
+      <dir value="$PROJECT_DIR$/src/test/java" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.java in TeamProject" />
         <item itemvalue="Application.CreateCharacterMain" />
         <item itemvalue="JUnit.All in TeamProject" />
         <item itemvalue="Application.Main" />
         <item itemvalue="Application.app.calogin.Main" />
-        <item itemvalue="Application.SaveMain" />
       </list>
     </recent_temporary>
   </component>
