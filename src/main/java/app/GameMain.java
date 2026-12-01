@@ -12,14 +12,20 @@ import interface_adapter.load.LoadController;
 import interface_adapter.load.StartGamePresenter;
 import interface_adapter.save.ConsoleSavePresenter;
 import interface_adapter.save.SaveController;
+import interface_adapter.leaderboard.LeaderboardController;
+import interface_adapter.leaderboard.LeaderboardPresenter;
+import interface_adapter.save.LeaderboardViewModel;
+import use_case.leaderboard.LeaderboardInteractor;
 import use_case.save.SaveInteractor;
 import use_case.create_character.CreateCharacterInteractor;
 import use_case.load.LoadInteractor;
 import use_case.load.LoadOutputData;
 import view.create_character.SwingCharacterCreatorView;
+import view.LeaderboardPanel;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import java.awt.BorderLayout;
 
 /**
  * The full game: sign up / log in, then either load your save or create a character,
@@ -57,6 +63,13 @@ public class GameMain {
                 .addLogoutUseCase()
                 .addChangePasswordUseCase()
                 .build();
+        // Leaderboard on the right side of the login window.
+        LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel();
+        LeaderboardPanel leaderboardPanel = new LeaderboardPanel(leaderboardViewModel);
+        LeaderboardController leaderboardController = new LeaderboardController(
+                new LeaderboardInteractor(saves, new LeaderboardPresenter(leaderboardViewModel)));
+        loginFrame.add(leaderboardPanel, BorderLayout.EAST);
+        leaderboardController.execute();
         loginFrame.setTitle("D&D Dungeon Crawler - Login");
         loginFrame.pack();
         loginFrame.setLocationRelativeTo(null);
