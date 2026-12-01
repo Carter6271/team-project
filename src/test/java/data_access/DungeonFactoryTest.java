@@ -104,4 +104,11 @@ class DungeonFactoryTest {
         assertEquals("Goblin", goblin.getName());
         assertTrue(goblin.isAlive());
     }
+
+    @Test
+    void libraryHasStairsDown() {
+        Dungeon dungeon = DungeonFactory.createFloorOne((category, index) -> null, monsterSource(null));
+        assertTrue(room(dungeon, "Library").hasStairsDown());
+        assertTrue(!dungeon.getCurrentRoom().hasStairsDown());
+    }
 }

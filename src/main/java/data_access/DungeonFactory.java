@@ -83,6 +83,10 @@ public final class DungeonFactory {
         hall.connect(Direction.EAST, shrine);
         shrine.connect(Direction.SOUTH, goblinDen);
 
+        // Stairs down to floor 2 (Use Case 2, extension 4b). They're in the Library,
+        // a dead end with no monster, so they can be reached before combat is connected.
+        library.setStairsDown(true);
+
         // 3. Put items in the rooms. Each item is loaded from the API by its category
         //    and index; the Item after it is the fallback if the API can't be reached.
         entrance.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-healing-common",

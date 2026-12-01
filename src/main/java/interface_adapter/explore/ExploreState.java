@@ -35,6 +35,9 @@ public class ExploreState {
     /** Set when the inventory is full (extension 7a): the item the player wanted. */
     private String pendingItemName;
 
+    /** True if the current room has stairs down; shows the "Go down the stairs" button. */
+    private boolean stairsHere;
+
     /** @return the floor number */
     public int getFloorNumber() {
         return floorNumber;
@@ -143,5 +146,15 @@ public class ExploreState {
     /** @param pendingItemName the item waiting to be picked up, or null */
     public void setPendingItemName(String pendingItemName) {
         this.pendingItemName = pendingItemName;
+    }
+
+    /** @return true if the current room has stairs down */
+    public boolean isStairsHere() {
+        return stairsHere;
+    }
+
+    /** @param stairsHere true if the current room has stairs down */
+    public void setStairsHere(boolean stairsHere) {
+        this.stairsHere = stairsHere;
     }
 }

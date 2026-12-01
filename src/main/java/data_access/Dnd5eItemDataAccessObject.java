@@ -11,7 +11,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -22,6 +25,7 @@ import java.util.concurrent.TimeUnit;
  * <ul>
  *   <li>GET /api/2014/equipment/{index}: ordinary weapons and armor, e.g. "longsword"</li>
  *   <li>GET /api/2014/magic-items/{index}: magic items, e.g. "dragon-slayer"</li>
+ *   <li>GET /api/2014/equipment-categories/{category}: every weapon, armor or potion</li>
  * </ul>
  *
  * <p>Uses OkHttp and org.json, the same libraries as the team's Dnd5eCatalogGateway.
@@ -49,6 +53,8 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
     private final OkHttpClient client;
     /** Items already loaded, so each one is only downloaded once. */
     private final Map<String, Item> cache = new HashMap<>();
+    /** Category lists already loaded, e.g. "weapon" -> ["equipment/club", ...]. */
+    private final Map<String, List<String>> listCache = new HashMap<>();
     /** Set after a network failure, so we don't wait for a timeout on every item. */
     private boolean offline;
 
@@ -83,11 +89,119 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
         if (cache.containsKey(path)) {
             return cache.get(path);
         }
+        Item item = null;
+        JSONObject json = fetchJson(path);
+        if (json != null) {
+            try {
+                if (MAGIC_ITEMS.equals(category)) {
+                    String variant = firstVariant(json);
+                    if (variant != null) {
+                        // A "parent" item like Potion of Giant Strength, whose text covers
+                        // all its variants (Hill, Frost, ...). Use the first variant instead.
+                        item = getItem(MAGIC_ITEMS, variant);
+                    }
+                    else {
+                        item = parseMagicItem(json);
+                    }
+                }
+                else {
+                    item = parseEquipment(json);
+                }
+            }
+            catch (JSONException e) {
+                // The reply wasn't the JSON we expected; leave item as null.
+                item = null;
+            }
+        }
+        cache.put(path, item);
+        return item;
+    }
+
+    /**
+     * Lists every item in a category, using
+     * GET /api/2014/equipment-categories/{category}. The reply looks like:
+     * <pre>
+     * {"equipment": [{"index": "club", "url": "/api/2014/equipment/club"},
+     *                {"index": "flame-tongue", "url": "/api/2014/magic-items/flame-tongue"}]}
+     * </pre>
+     *
+     * @param equipmentCategory "weapon", "armor" or "potion"
+     * @return "category/index" strings, or an empty list if the API can't be reached
+     */
+    @Override
+    public List<String> listItems(String equipmentCategory) {
+        if (listCache.containsKey(equipmentCategory)) {
+            return listCache.get(equipmentCategory);
+        }
+        List<String> paths = Collections.emptyList();
+        JSONObject json = fetchJson("equipment-categories/" + equipmentCategory);
+        if (json != null) {
+            try {
+                paths = parseCategoryList(json);
+            }
+            catch (JSONException e) {
+                paths = Collections.emptyList();
+            }
+        }
+        listCache.put(equipmentCategory, paths);
+        return paths;
+    }
+
+    /**
+     * Turns a category reply into "category/index" strings. Public and static so it
+     * can be tested without the internet.
+     *
+     * @param json the API response for one equipment category
+     * @return e.g. ["equipment/club", "magic-items/flame-tongue"]
+     */
+    public static List<String> parseCategoryList(JSONObject json) {
+        List<String> paths = new ArrayList<>();
+        JSONArray equipment = json.optJSONArray("equipment");
+        if (equipment == null) {
+            return paths;
+        }
+        String prefix = "/api/2014/";
+        for (int i = 0; i < equipment.length(); i++) {
+            JSONObject entry = equipment.optJSONObject(i);
+            String url = entry == null ? "" : entry.optString("url", "");
+            // "/api/2014/equipment/club" -> "equipment/club"
+            if (url.startsWith(prefix)) {
+                String path = url.substring(prefix.length());
+                if (path.startsWith(EQUIPMENT + "/") || path.startsWith(MAGIC_ITEMS + "/")) {
+                    paths.add(path);
+                }
+            }
+        }
+        return paths;
+    }
+
+    /**
+     * Returns the index of a magic item's first variant, if it has any.
+     *
+     * @param json a magic item from the API
+     * @return e.g. "potion-of-giant-strength-hill", or null if there are no variants
+     */
+    static String firstVariant(JSONObject json) {
+        JSONArray variants = json.optJSONArray("variants");
+        if (variants == null || variants.length() == 0) {
+            return null;
+        }
+        JSONObject first = variants.optJSONObject(0);
+        String index = first == null ? "" : first.optString("index", "");
+        return index.isEmpty() ? null : index;
+    }
+
+    /**
+     * Downloads one JSON object from the API.
+     *
+     * @param path e.g. "equipment/longsword"
+     * @return the parsed JSON, or null if the request failed
+     */
+    private JSONObject fetchJson(String path) {
         // An earlier request found no internet; don't wait for another timeout.
         if (offline) {
             return null;
         }
-        Item item = null;
         Request request = new Request.Builder()
                 .url(BASE_URL + path)
                 .header("Accept", "application/json")
@@ -95,26 +209,20 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
         try (Response response = client.newCall(request).execute()) {
             ResponseBody body = response.body();
             if (response.isSuccessful() && body != null) {
-                JSONObject json = new JSONObject(body.string());
-                if (MAGIC_ITEMS.equals(category)) {
-                    item = parseMagicItem(json);
-                }
-                else {
-                    item = parseEquipment(json);
-                }
+                return new JSONObject(body.string());
             }
-            // Any other status (e.g. 404 for a misspelled index) leaves item as null.
+            // Any other status (e.g. 404 for a misspelled index) counts as "not found".
+            return null;
         }
         catch (IOException e) {
             // No connection: use the fallback items for the rest of this run.
             offline = true;
+            return null;
         }
         catch (JSONException | IllegalArgumentException e) {
-            // The reply wasn't the JSON we expected; leave item as null.
-            item = null;
+            // The reply wasn't JSON, or the path made a bad URL.
+            return null;
         }
-        cache.put(path, item);
-        return item;
     }
 
     /**

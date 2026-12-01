@@ -90,7 +90,7 @@ public class MovePresenter implements MoveOutputBoundary {
      * @param state the state to fill
      * @param data  the output data from the interactor
      */
-    private static void fillRoom(ExploreState state, MoveOutputData data) {
+    static void fillRoom(ExploreState state, MoveOutputData data) {
         state.setFloorNumber(data.getFloorNumber());
         state.setRoomName(data.getRoomName());
         state.setRoomDescription(data.getRoomDescription());
@@ -99,6 +99,7 @@ public class MovePresenter implements MoveOutputBoundary {
         state.setExits(data.getExits());
         state.setInventoryItemNames(ExploreFormatter.names(data.getInventoryItems()));
         state.setInventoryCapacity(data.getInventoryCapacity());
+        state.setStairsHere(data.hasStairsDown());
         // Moving to a new room cancels any unfinished "inventory full" choice.
         state.setPendingItemName(null);
     }

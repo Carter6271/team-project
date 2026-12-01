@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapter.explore.DescendController;
 import interface_adapter.explore.ExploreState;
 import interface_adapter.explore.ExploreViewModel;
 import interface_adapter.explore.ExploreViewModelListener;
@@ -20,6 +21,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -63,6 +65,8 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
     private MoveController moveController;
     /** Called when the player saves an item. Set by the app builder. */
     private PickUpItemController pickUpItemController;
+    /** Called when the player goes down the stairs. Set by the app builder. */
+    private DescendController descendController;
 
     // ----- Swing components -----
     private final JLabel titleLabel = new JLabel();
@@ -81,6 +85,8 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
     private final JButton southButton = new JButton("South");
     private final JButton eastButton = new JButton("East");
     private final JButton westButton = new JButton("West");
+    /** Only shown in rooms that have stairs leading down. */
+    private final JButton stairsButton = new JButton("Go down the stairs");
 
     /**
      * Builds the screen and starts listening to the view model.
@@ -120,6 +126,15 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
      */
     public void setPickUpItemController(PickUpItemController pickUpItemController) {
         this.pickUpItemController = pickUpItemController;
+    }
+
+    /**
+     * Gives the view its Descend controller (called by the app builder).
+     *
+     * @param descendController the controller
+     */
+    public void setDescendController(DescendController descendController) {
+        this.descendController = descendController;
     }
 
     /** @return this screen's name in the CardLayout */
@@ -215,6 +230,9 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
         // instead of stretching across the whole window.
         JPanel compassWrapper = new JPanel();
         compassWrapper.add(compass);
+        // The stairs button sits next to the compass and only appears in rooms with stairs.
+        stairsButton.setVisible(false);
+        compassWrapper.add(stairsButton);
 
         messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
@@ -231,6 +249,18 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
         southButton.addActionListener(e -> moveController.execute("SOUTH"));
         eastButton.addActionListener(e -> moveController.execute("EAST"));
         westButton.addActionListener(e -> moveController.execute("WEST"));
+
+        // Extension 4b: go down to the next floor. Building a floor downloads items
+        // from the API, so show a "busy" cursor while it happens.
+        stairsButton.addActionListener(e -> {
+            setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+            try {
+                descendController.execute();
+            }
+            finally {
+                setCursor(Cursor.getDefaultCursor());
+            }
+        });
 
         // Step 5: the player chooses an item, by button or by double-clicking it.
         examineButton.addActionListener(e -> examineSelectedItem());
@@ -362,6 +392,9 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
         southButton.setEnabled(exits.contains("SOUTH"));
         eastButton.setEnabled(exits.contains("EAST"));
         westButton.setEnabled(exits.contains("WEST"));
+
+        // Only show the stairs button in rooms that have stairs down.
+        stairsButton.setVisible(state.isStairsHere());
 
         // Show the message in dark red for warnings and dark green otherwise.
         messageLabel.setText(state.getMessage().isEmpty() ? " " : state.getMessage());

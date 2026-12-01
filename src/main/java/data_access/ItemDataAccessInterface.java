@@ -2,11 +2,14 @@ package data_access;
 
 import entity.Item;
 
+import java.util.Collections;
+import java.util.List;
+
 /**
  * A source of items for filling dungeon rooms.
  *
- * <p>DungeonFactory depends on this interface, not on the API class, so tests can
- * pass in fake items without using the internet (Dependency Inversion).</p>
+ * <p>The dungeon builders depend on this interface, not on the API class, so tests
+ * can pass in fake items without using the internet (Dependency Inversion).</p>
  */
 public interface ItemDataAccessInterface {
 
@@ -24,4 +27,19 @@ public interface ItemDataAccessInterface {
      * @return the item, or null if it could not be loaded
      */
     Item getItem(String category, String index);
+
+    /**
+     * Lists every item in an equipment category, as "category/index" strings such as
+     * "equipment/club" or "magic-items/flame-tongue". Each can be split at the "/"
+     * and passed to getItem().
+     *
+     * <p>This is a default method, so simple sources (like the fakes in tests)
+     * only have to write getItem(). The default has no items to list.</p>
+     *
+     * @param equipmentCategory "weapon", "armor" or "potion"
+     * @return the items in that category, or an empty list if they can't be loaded
+     */
+    default List<String> listItems(String equipmentCategory) {
+        return Collections.emptyList();
+    }
 }

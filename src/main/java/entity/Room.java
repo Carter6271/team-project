@@ -25,6 +25,8 @@ public class Room {
     private final List<Item> items = new ArrayList<>();
     /** The monster in this room, or null if there is none. */
     private Monster monster;
+    /** True if this room has stairs leading down to the next floor. */
+    private boolean stairsDown;
 
     /**
      * Creates an empty room with no exits.
@@ -142,5 +144,23 @@ public class Room {
     /** @return the room's description */
     public String getDescription() {
         return description;
+    }
+
+    /**
+     * Checks for stairs leading down to the next floor.
+     *
+     * @return true if the player can descend from this room
+     */
+    public boolean hasStairsDown() {
+        return stairsDown;
+    }
+
+    /**
+     * Adds or removes stairs leading down from this room.
+     *
+     * @param stairsDown true to add stairs
+     */
+    public void setStairsDown(boolean stairsDown) {
+        this.stairsDown = stairsDown;
     }
 }

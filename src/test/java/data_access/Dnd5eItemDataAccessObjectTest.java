@@ -5,7 +5,10 @@ import entity.ItemType;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Tests the API JSON parsing with sample responses shaped like the real D&D 5e API,
@@ -94,5 +97,26 @@ class Dnd5eItemDataAccessObjectTest {
         assertEquals(7, Dnd5eItemDataAccessObject.averageRoll("2d6"));
         assertEquals(4, Dnd5eItemDataAccessObject.averageRoll("1d4+1"));
         assertEquals(0, Dnd5eItemDataAccessObject.averageRoll("not dice"));
+    }
+
+    @Test
+    void parsesCategoryList() {
+        JSONObject json = new JSONObject("{\"equipment\": ["
+                + "{\"index\": \"club\", \"url\": \"/api/2014/equipment/club\"},"
+                + "{\"index\": \"flame-tongue\", \"url\": \"/api/2014/magic-items/flame-tongue\"},"
+                + "{\"index\": \"odd\", \"url\": \"/api/2014/spells/odd\"}"
+                + "]}");
+        // Spells (or anything that isn't equipment or a magic item) are skipped.
+        assertEquals(Arrays.asList("equipment/club", "magic-items/flame-tongue"),
+                Dnd5eItemDataAccessObject.parseCategoryList(json));
+    }
+
+    @Test
+    void findsFirstVariant() {
+        JSONObject parent = new JSONObject("{\"variants\": ["
+                + "{\"index\": \"potion-of-giant-strength-hill\"},"
+                + "{\"index\": \"potion-of-giant-strength-frost\"}]}");
+        assertEquals("potion-of-giant-strength-hill", Dnd5eItemDataAccessObject.firstVariant(parent));
+        assertNull(Dnd5eItemDataAccessObject.firstVariant(new JSONObject("{\"variants\": []}")));
     }
 }
