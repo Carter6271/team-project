@@ -8,6 +8,7 @@ public class StartCombatOutputData {
 
     private final String combatMessage;
 
+    private final boolean isPlayerTurn;
     private final boolean combatFinished;
     private final boolean characterWon;
 
@@ -15,6 +16,7 @@ public class StartCombatOutputData {
                                  int characterHealth,
                                  int monsterHealth,
                                  String combatMessage,
+                                 boolean isPlayerTurn,
                                  boolean combatFinished,
                                  boolean characterWon) {
 
@@ -22,6 +24,7 @@ public class StartCombatOutputData {
         this.characterHealth = characterHealth;
         this.monsterHealth = monsterHealth;
         this.combatMessage = combatMessage;
+        this.isPlayerTurn = isPlayerTurn;
         this.combatFinished = combatFinished;
         this.characterWon = characterWon;
     }
@@ -41,6 +44,8 @@ public class StartCombatOutputData {
     public String getCombatMessage() {
         return combatMessage;
     }
+
+    public boolean isPlayerTurn() {return isPlayerTurn;}
 
     public boolean isCombatFinished() {
         return combatFinished;

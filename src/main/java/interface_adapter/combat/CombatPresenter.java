@@ -1,9 +1,10 @@
 package interface_adapter.combat;
 
+import use_case.combat.CombatAction.CombatActionOutputBoundary;
 import use_case.combat.StartCombat.StartCombatOutputBoundary;
 import use_case.combat.StartCombat.StartCombatOutputData;
 
-public class CombatPresenter implements StartCombatOutputBoundary {
+public class CombatPresenter implements StartCombatOutputBoundary, CombatActionOutputBoundary {
     private final CombatViewModel viewModel;
 
     public CombatPresenter(CombatViewModel viewModel) {
@@ -21,6 +22,7 @@ public class CombatPresenter implements StartCombatOutputBoundary {
 
         state.setMessage(outputData.getCombatMessage());
 
+        state.setPlayerTurn(outputData.isPlayerTurn());
         state.setCombatFinished(outputData.isCombatFinished());
         state.setCharacterWon(outputData.isCharacterWon());
 

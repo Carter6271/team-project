@@ -83,7 +83,7 @@ public class ExploreAppBuilder {
     /** Adds the Combat screen and registers it with the shared card layout. */
     public ExploreAppBuilder addCombatView() {
         combatViewModel = new CombatViewModel();
-        combatView = new CombatView(combatViewModel);
+        combatView = new CombatView(combatViewModel, exploreViewModel);
         cardPanel.add(combatView, combatView.getViewName());
         return this;
     }

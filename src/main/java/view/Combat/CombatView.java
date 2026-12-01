@@ -4,15 +4,20 @@ import interface_adapter.combat.CombatActionController;
 import interface_adapter.combat.CombatState;
 import interface_adapter.combat.CombatViewModel;
 import interface_adapter.combat.CombatViewModelListener;
-import use_case.combat.CombatAction.CombatActionInputData;
+import interface_adapter.explore.ExploreState;
+import interface_adapter.explore.ExploreViewModel;
+import interface_adapter.explore.ExploreViewModelListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -27,10 +32,11 @@ import java.awt.GridLayout;
  * The view calls the combat controller when the player attacks.
  * It does not calculate attack rolls or damage.
  */
-public class CombatView extends JPanel implements CombatViewModelListener{
+public class CombatView extends JPanel implements CombatViewModelListener, ExploreViewModelListener {
 
     /** Where this view gets its data from. */
     private final CombatViewModel viewModel;
+    private final ExploreViewModel exploreViewModel;
 
     private CombatActionController combatActionController;
 
@@ -46,30 +52,39 @@ public class CombatView extends JPanel implements CombatViewModelListener{
 
     private final JTextArea combatLogArea = new JTextArea(8, 40);
 
+    private final DefaultListModel<String> inventoryModel = new DefaultListModel<>();
+    private final JList<String> inventoryList = new JList<>(inventoryModel);
+    private final JLabel inventoryLabel = new JLabel("Inventory");
+
     private final JButton attackButton = new JButton("Attack");
-    private final JButton itemsButton = new JButton("Items");
+    private final JButton itemsButton = new JButton("Use Selected Item");
 
     /**
      * Builds the screen and starts listening to the view model.
      *
-     * @param viewModel the Combnat view model
+     * @param viewModel the combat view model
+     * @param exploreViewModel the view model containing the current inventory
      */
-    public CombatView(CombatViewModel viewModel) {
+    public CombatView(CombatViewModel viewModel, ExploreViewModel exploreViewModel) {
         this.viewModel = viewModel;
+        this.exploreViewModel = exploreViewModel;
 
         viewModel.addListener(this);
+        exploreViewModel.addListener(this);
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         add(titleLabel, BorderLayout.NORTH);
         add(buildCombatantsPanel(), BorderLayout.CENTER);
+        add(buildInventoryPanel(), BorderLayout.EAST);
         add(buildBottomPanel(), BorderLayout.SOUTH);
 
         wireActions();
 
         // Display the initial state.
         setFields(viewModel.getState());
+        setInventoryFields(exploreViewModel.getState());
     }
 
     /** Gives this view the controller used for actions during combat. */
@@ -144,6 +159,19 @@ public class CombatView extends JPanel implements CombatViewModelListener{
         return panel;
     }
 
+    /** Builds the inventory list shown beside the combatants. */
+    private JPanel buildInventoryPanel() {
+        inventoryList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scroll = new JScrollPane(inventoryList);
+        scroll.setPreferredSize(new Dimension(200, 200));
+
+        JPanel panel = new JPanel(new BorderLayout(5, 5));
+        inventoryLabel.setFont(inventoryLabel.getFont().deriveFont(Font.BOLD));
+        panel.add(inventoryLabel, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
+        return panel;
+    }
+
     /**
      * Builds the combat log and the player's action buttons.
      *
@@ -180,7 +208,7 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     private void wireActions() {
         attackButton.addActionListener(e -> {
             if (combatActionController != null) {
-                combatActionController.execute(new CombatActionInputData());
+                //combatActionController.attack();
             }
         });
     }
@@ -196,6 +224,12 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     @Override
     public void stateChanged() {
         setFields(viewModel.getState());
+        setInventoryFields(exploreViewModel.getState());
+    }
+
+    @Override
+    public void inventoryFull() {
+        setInventoryFields(exploreViewModel.getState());
     }
 
     /**
@@ -226,5 +260,14 @@ public class CombatView extends JPanel implements CombatViewModelListener{
         } else {
             titleLabel.setText("COMBAT");
         }
+    }
+
+    private void setInventoryFields(ExploreState state) {
+        inventoryModel.clear();
+        for (String name : state.getInventoryItemNames()) {
+            inventoryModel.addElement(name);
+        }
+        inventoryLabel.setText("Inventory (" + state.getInventoryItemNames().size()
+                + "/" + state.getInventoryCapacity() + ")");
     }
 }

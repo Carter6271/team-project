@@ -10,7 +10,7 @@ public class CombatActionController {
         this.interactor = interactor;
     }
 
-    public void execute(CombatActionInputData inputData) {
+    public void attack(CombatActionInputData inputData) {
         interactor.execute(inputData);
     }
 }

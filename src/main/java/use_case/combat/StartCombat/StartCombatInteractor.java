@@ -46,7 +46,7 @@ public class StartCombatInteractor implements StartCombatInputBoundary {
         }
         StartCombatOutputData outputData = new StartCombatOutputData(monster.getName(),
                                                             character.getHealth(), monster.getCurrentHealth(),
-                                                            message.toString(),
+                                                            message.toString(), playerTurn,
                                                             false, false);
 
         presenter.prepareSuccessView(outputData);
