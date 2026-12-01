@@ -1,7 +1,6 @@
-package use_case.combat;
+package use_case.combat.StartCombat;
 
-public class CombatOutputData {
-    private final String characterName;
+public class StartCombatOutputData {
     private final String monsterName;
 
     private final int characterHealth;
@@ -9,28 +8,25 @@ public class CombatOutputData {
 
     private final String combatMessage;
 
+    private final boolean isPlayerTurn;
     private final boolean combatFinished;
     private final boolean characterWon;
 
-    public CombatOutputData(String characterName,
-                            String monsterName,
-                            int characterHealth,
-                            int monsterHealth,
-                            String combatMessage,
-                            boolean combatFinished,
-                            boolean characterWon) {
+    public StartCombatOutputData(String monsterName,
+                                 int characterHealth,
+                                 int monsterHealth,
+                                 String combatMessage,
+                                 boolean isPlayerTurn,
+                                 boolean combatFinished,
+                                 boolean characterWon) {
 
-        this.characterName = characterName;
         this.monsterName = monsterName;
         this.characterHealth = characterHealth;
         this.monsterHealth = monsterHealth;
         this.combatMessage = combatMessage;
+        this.isPlayerTurn = isPlayerTurn;
         this.combatFinished = combatFinished;
         this.characterWon = characterWon;
-    }
-
-    public String getCharacterName() {
-        return characterName;
     }
 
     public String getMonsterName() {
@@ -48,6 +44,8 @@ public class CombatOutputData {
     public String getCombatMessage() {
         return combatMessage;
     }
+
+    public boolean isPlayerTurn() {return isPlayerTurn;}
 
     public boolean isCombatFinished() {
         return combatFinished;

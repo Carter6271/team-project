@@ -181,7 +181,7 @@ public final class Dnd5eCatalogGateway implements CatalogGateway {
     String name = requiredString(monster, "name", "monster details");
     String index = requiredString(monster, "index", "monster details");
     int maxHealth = requiredInt(monster, "hit_points", "monster details");
-    int armourClass = parseArmourClass(monster);
+    int armorClass = parseArmorClass(monster);
 
     int strength = requiredInt(monster, "strength", "monster details");
     int dexterity = requiredInt(monster, "dexterity", "monster details");
@@ -192,7 +192,7 @@ public final class Dnd5eCatalogGateway implements CatalogGateway {
 
     Stats stats = new Stats(strength, dexterity, constitution,
             intelligence, wisdom, charisma);
-    return new Monster(name, index, maxHealth, armourClass, stats);
+    return new Monster(name, index, maxHealth, armorClass, stats);
   }
 
 
@@ -244,13 +244,13 @@ public final class Dnd5eCatalogGateway implements CatalogGateway {
     }
   }
 
-  /** Extracts the first armour class value from a monster response.**/
-  private int parseArmourClass(JSONObject monster) {
-    JSONArray armourClasses = requiredArray(monster, "armour_class", "monster details");
-    if (armourClasses.isEmpty()) {
-      throw new IllegalStateException("Monster has no armour class info");
+  /** Extracts the first armor class value from a monster response.**/
+  private int parseArmorClass(JSONObject monster) {
+    JSONArray armorClasses = requiredArray(monster, "armor_class", "monster details");
+    if (armorClasses.isEmpty()) {
+      throw new IllegalStateException("Monster has no armor class info");
     }
-    JSONObject armourClass = requireObject(armourClasses.get(0), "monster armour class");
-    return requiredInt(armourClass, "value", "monster armour class");
+    JSONObject armorClass = requireObject(armorClasses.get(0), "monster armor class");
+    return requiredInt(armorClass, "value", "monster armor class");
   }
 }

@@ -11,6 +11,8 @@ import entity.Room;
 import entity.characters.Stats;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import use_case.combat.StartCombat.StartCombatInputBoundary;
+import use_case.combat.StartCombat.StartCombatInputData;
 import use_case.explore.move.MoveInputData;
 import use_case.explore.move.MoveInteractor;
 import use_case.explore.move.MoveOutputBoundary;
@@ -37,6 +39,8 @@ class MoveInteractorTest {
     private Room monsterRoom;
     private Dungeon dungeon;
     private InMemoryExploreDataAccessObject dataAccess;
+    private StartCombatInputData startedCombatInput;
+    private StartCombatInputBoundary combatInteractor;
 
     @BeforeEach
     void setUp() {
@@ -50,6 +54,7 @@ class MoveInteractorTest {
 
         dungeon = new Dungeon(1, Arrays.asList(start, north, monsterRoom), start);
         dataAccess = new InMemoryExploreDataAccessObject(dungeon, new Inventory(3));
+        combatInteractor = inputData -> startedCombatInput = inputData;
     }
 
     @Test
@@ -77,7 +82,8 @@ class MoveInteractorTest {
             }
         };
 
-        new MoveInteractor(dataAccess, presenter).execute(new MoveInputData(Direction.NORTH));
+        new MoveInteractor(dataAccess, presenter, combatInteractor)
+                .execute(new MoveInputData(Direction.NORTH));
         assertSame(north, dungeon.getCurrentRoom());
     }
 
@@ -102,7 +108,8 @@ class MoveInteractorTest {
             }
         };
 
-        new MoveInteractor(dataAccess, presenter).execute(new MoveInputData(Direction.WEST));
+        new MoveInteractor(dataAccess, presenter, combatInteractor)
+                .execute(new MoveInputData(Direction.WEST));
         assertTrue(failed[0]);
         assertSame(start, dungeon.getCurrentRoom());
     }
@@ -128,9 +135,11 @@ class MoveInteractorTest {
             }
         };
 
-        new MoveInteractor(dataAccess, presenter).execute(new MoveInputData(Direction.EAST));
+        new MoveInteractor(dataAccess, presenter, combatInteractor)
+                .execute(new MoveInputData(Direction.EAST));
         assertTrue(combat[0]);
         assertSame(monsterRoom, dungeon.getCurrentRoom());
+        assertSame(monsterRoom.getMonster(), startedCombatInput.getMonster());
     }
 
     @Test
@@ -154,7 +163,8 @@ class MoveInteractorTest {
             }
         };
 
-        new MoveInteractor(dataAccess, presenter).execute(new MoveInputData(Direction.EAST));
+        new MoveInteractor(dataAccess, presenter, combatInteractor)
+                .execute(new MoveInputData(Direction.EAST));
         assertTrue(shown[0]);
     }
 
@@ -182,7 +192,7 @@ class MoveInteractorTest {
             }
         };
 
-        new MoveInteractor(dataAccess, presenter).showCurrentRoom();
+        new MoveInteractor(dataAccess, presenter, combatInteractor).showCurrentRoom();
         assertTrue(shown[0]);
         assertSame(start, dungeon.getCurrentRoom());
     }
@@ -208,7 +218,8 @@ class MoveInteractorTest {
             }
         };
 
-        new MoveInteractor(dataAccess, presenter).showCurrentRoom();
+        new MoveInteractor(dataAccess, presenter, combatInteractor).showCurrentRoom();
         assertTrue(combat[0]);
+        assertSame(monsterRoom.getMonster(), startedCombatInput.getMonster());
     }
 }

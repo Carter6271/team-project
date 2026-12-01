@@ -5,5 +5,5 @@ public interface SaveDataAccessInterface {
 
     int getDeepestFloor(String username);
 
-    void saveDeepestFloor(String username, int floor);
+    void saveGame(String username, int floor, String raceName, String className, int health);
 }

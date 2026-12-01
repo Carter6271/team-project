@@ -1,7 +1,7 @@
 package interface_adapter.leaderboard;
 
-import interface_adapter.save.SaveState;
-import interface_adapter.save.SaveViewModel;
+import interface_adapter.save.LeaderboardState;
+import interface_adapter.save.LeaderboardViewModel;
 import use_case.leaderboard.LeaderboardOutputBoundary;
 import use_case.leaderboard.LeaderboardOutputData;
 
@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LeaderboardPresenter implements LeaderboardOutputBoundary {
-    private final SaveViewModel viewModel;
+    private final LeaderboardViewModel viewModel;
 
-    public LeaderboardPresenter(SaveViewModel viewModel) {
+    public LeaderboardPresenter(LeaderboardViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
@@ -29,7 +29,7 @@ public class LeaderboardPresenter implements LeaderboardOutputBoundary {
             lines.add((i+1) + ". " +  usernames.get(i) + " - floor " + floors.get(i));
         }
 
-        SaveState state = viewModel.getState();
+        LeaderboardState state = viewModel.getState();
         state.setLeaderboardLines(lines);
         viewModel.notifyStateChanged();
     }

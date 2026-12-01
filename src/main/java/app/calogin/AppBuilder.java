@@ -31,6 +31,7 @@ import view.calogin.LoginView;
 import view.calogin.SignupView;
 import view.ViewManager;
 
+import java.util.function.Consumer;
 import javax.swing.*;
 import java.awt.*;
 
@@ -53,6 +54,7 @@ public class AppBuilder {
     private LoggedInViewModel loggedInViewModel;
     private LoggedInView loggedInView;
     private LoginView loginView;
+    private Consumer<String> loginSuccessHandler;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -90,11 +92,18 @@ public class AppBuilder {
         return this;
     }
 
+    /** Sets what happens after a successful login. Call this BEFORE addLoginUseCase(). */
+    public AppBuilder setLoginSuccessHandler(Consumer<String> loginSuccessHandler) {
+        this.loginSuccessHandler = loginSuccessHandler;
+        return this;
+    }
+
     public AppBuilder addLoginUseCase() {
-        final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(viewManagerModel,
+        final LoginPresenter loginPresenter = new LoginPresenter(viewManagerModel,
                 loggedInViewModel, loginViewModel);
+        loginPresenter.setLoginSuccessHandler(loginSuccessHandler);
         final LoginInputBoundary loginInteractor = new LoginInteractor(
-                userDataAccessObject, loginOutputBoundary);
+                userDataAccessObject, loginPresenter);
 
         LoginController loginController = new LoginController(loginInteractor);
         loginView.setLoginController(loginController);

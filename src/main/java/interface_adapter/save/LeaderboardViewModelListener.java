@@ -1,5 +1,5 @@
 package interface_adapter.save;
 
-public interface SaveViewModelListener {
+public interface LeaderboardViewModelListener {
     void stateChanged();
 }
