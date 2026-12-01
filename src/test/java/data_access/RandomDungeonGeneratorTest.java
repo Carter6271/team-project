@@ -138,7 +138,7 @@ class RandomDungeonGeneratorTest {
                 }
             }
             assertEquals(1, stairs, "Exactly one staircase");
-            assertEquals(1, monsters, "Exactly one monster");
+            assertEquals(1, monsters, "Floor 3 has one monster room");
             assertFalse(start.hasStairsDown());
             assertFalse(start.monsterPresent());
         }
@@ -181,5 +181,30 @@ class RandomDungeonGeneratorTest {
             second.add(room.getName());
         }
         assertEquals(first, second);
+    }
+
+    @Test
+    void deeperFloorsHaveMoreMonsters() {
+        assertEquals(1, RandomDungeonGenerator.monsterCountFor(2));
+        assertEquals(1, RandomDungeonGenerator.monsterCountFor(3));
+        assertEquals(2, RandomDungeonGenerator.monsterCountFor(4));
+        assertEquals(3, RandomDungeonGenerator.monsterCountFor(6));
+
+        for (int floorNumber = 2; floorNumber <= 30; floorNumber++) {
+            Dungeon floor = new RandomDungeonGenerator(NO_ITEMS, NO_MONSTERS, new Random(floorNumber))
+                    .generateFloor(floorNumber);
+            int monsters = 0;
+            for (Room room : floor.getRooms()) {
+                if (room.monsterPresent()) {
+                    monsters++;
+                    assertFalse(room.hasStairsDown(), "No monster on the stairs");
+                }
+            }
+            assertFalse(floor.getCurrentRoom().monsterPresent(), "No monster at the start");
+            // As many as the rule says, but never more than the rooms that can hold one.
+            int expected = Math.min(RandomDungeonGenerator.monsterCountFor(floorNumber),
+                    floor.getRooms().size() - 2);
+            assertEquals(expected, monsters, "floor " + floorNumber);
+        }
     }
 }

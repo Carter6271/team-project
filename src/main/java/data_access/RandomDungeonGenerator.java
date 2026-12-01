@@ -31,10 +31,11 @@ import java.util.Random;
  *   <li>They're placed on a grid, each next to an existing room, so North/South/East/West
  *       always make sense and every room can be reached.</li>
  *   <li>Each room gets 1-2 random weapons, armor or potions from the D&D 5e API.</li>
- *   <li>One room gets a monster, and the room farthest from the start gets stairs down.</li>
+ *   <li>Some rooms get a monster (more on deeper floors), and the room farthest from the
+ *       start gets stairs down.</li>
  * </ol>
  *
- * <p>Deeper floors have more rooms. If the API can't be reached, hard-coded items and a
+ * <p>Deeper floors have more rooms and more monsters. If the API can't be reached, hard-coded items and a
  * goblin are used instead, so the game still works offline.</p>
  */
 public class RandomDungeonGenerator implements FloorGenerator {
@@ -42,6 +43,8 @@ public class RandomDungeonGenerator implements FloorGenerator {
     private static final int BASE_ROOMS = 4;
     /** Floors never get bigger than this. */
     private static final int MAX_ROOMS = 12;
+    /** Every this many floors, one more room gets a monster. */
+    private static final int FLOORS_PER_EXTRA_MONSTER = 2;
     /** How many random API items to try before using a hard-coded one. */
     private static final int ITEM_ATTEMPTS = 3;
 
@@ -134,13 +137,15 @@ public class RandomDungeonGenerator implements FloorGenerator {
         Room stairsRoom = farthestFrom(start, rooms);
         stairsRoom.setStairsDown(true);
 
-        // 3. Put a monster in a random room that isn't the start or the stairs.
+        // 3. Put monsters in random rooms that aren't the start or the stairs.
+        //    Deeper floors have more of them (see monsterCountFor).
         List<Room> monsterCandidates = new ArrayList<>(rooms);
         monsterCandidates.remove(start);
         monsterCandidates.remove(stairsRoom);
-        if (!monsterCandidates.isEmpty()) {
-            Room monsterRoom = monsterCandidates.get(random.nextInt(monsterCandidates.size()));
-            monsterRoom.setMonster(randomMonster());
+        int monsterCount = Math.min(monsterCountFor(floorNumber), monsterCandidates.size());
+        Collections.shuffle(monsterCandidates, random);
+        for (int i = 0; i < monsterCount; i++) {
+            monsterCandidates.get(i).setMonster(randomMonster());
         }
 
         // 4. Every room gets 1 or 2 random items.
@@ -152,6 +157,18 @@ public class RandomDungeonGenerator implements FloorGenerator {
         }
 
         return new Dungeon(floorNumber, rooms, start);
+    }
+
+    /**
+     * How many monster rooms a floor should have: 1 on floors 2-3, 2 on floors 4-5,
+     * 3 on floors 6-7, and so on. generateFloor() also makes sure the start and
+     * stairs rooms never get one, so there's never more than (rooms - 2).
+     *
+     * @param floorNumber the floor (2 or deeper)
+     * @return the number of monster rooms to place
+     */
+    static int monsterCountFor(int floorNumber) {
+        return 1 + Math.max(0, floorNumber - 2) / FLOORS_PER_EXTRA_MONSTER;
     }
 
     /**
