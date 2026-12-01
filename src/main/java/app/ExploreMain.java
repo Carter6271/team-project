@@ -3,18 +3,18 @@ package app;
 import data_access.InMemoryExploreDataAccessObject;
 import data_access.DungeonFactory;
 import interface_adapter.Dnd5eCatalogGateway;
+import interface_adapter.save.SaveController;
 import entity.Inventory;
-import entity.characters.CharacterClass;
 import entity.characters.PlayerCharacter;
-import entity.characters.Race;
-import entity.characters.Stats;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 /**
- * Runs the Explore screen on its own for testing and demos.
- * This is the class to run in IntelliJ (it has the main method).
+ * Runs the Explore screen. Run main() on its own for testing and demos,
+ * or start it from GameMain / the character creator.
  */
 public class ExploreMain {
     /** Small on purpose, so the "inventory full" case is easy to try. */
@@ -27,18 +27,26 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null));
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null));
     }
 
-    /** Opens the Explore program with the character created by the character creator. */
+    /** Opens the Explore program with the character created by the character creator (no saving). */
     public static void startGame(PlayerCharacter character) {
+        startGame(null, character, null);
+    }
+
+    /**
+     * Opens the Explore program for a logged-in player.
+     * The game is saved automatically when the window is closed.
+     */
+    public static void startGame(String username, PlayerCharacter character, SaveController saveController) {
         if (character == null) {
             throw new IllegalArgumentException("Player character required");
         }
-        SwingUtilities.invokeLater(() -> showExplore(character));
+        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController));
     }
 
-    private static void showExplore(PlayerCharacter character) {
+    private static void showExplore(String username, PlayerCharacter character, SaveController saveController) {
         InMemoryExploreDataAccessObject dataAccess =
                 new InMemoryExploreDataAccessObject(
                         DungeonFactory.createFloorOne(new Dnd5eCatalogGateway()),
@@ -56,6 +64,22 @@ public class ExploreMain {
                             + character.getRace().getName()
                             + " "
                             + character.getCharacterClass().getName());
+        }
+
+        // Save when the window closes (runs before the program exits).
+        if (username != null && saveController != null) {
+            frame.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    PlayerCharacter player = dataAccess.getPlayerCharacter();
+                    saveController.execute(
+                            username,
+                            dataAccess.getDungeon().getFloorNumber(),
+                            player.getRace().getName(),
+                            player.getCharacterClass().getName(),
+                            player.getHealth());
+                }
+            });
         }
         frame.setVisible(true);
     }

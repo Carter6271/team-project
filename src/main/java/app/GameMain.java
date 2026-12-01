@@ -10,6 +10,9 @@ import interface_adapter.create_character.CreateCharacterController;
 import interface_adapter.create_character.SwingCreateCharacterPresenter;
 import interface_adapter.load.LoadController;
 import interface_adapter.load.StartGamePresenter;
+import interface_adapter.save.ConsoleSavePresenter;
+import interface_adapter.save.SaveController;
+import use_case.save.SaveInteractor;
 import use_case.create_character.CreateCharacterInteractor;
 import use_case.load.LoadInteractor;
 import use_case.load.LoadOutputData;
@@ -30,6 +33,8 @@ public class GameMain {
 
     private JFrame loginFrame;
     private LoadController loadController;
+    private SaveController saveController;
+    private String currentUsername;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new GameMain().start());
@@ -40,6 +45,7 @@ public class GameMain {
         StartGamePresenter startGamePresenter =
                 new StartGamePresenter(this::startFromSave, this::openCharacterCreator);
         loadController = new LoadController(new LoadInteractor(saves, startGamePresenter));
+        saveController = new SaveController(new SaveInteractor(saves, new ConsoleSavePresenter()));
 
         loginFrame = new AppBuilder()
                 .addLoginView()
@@ -59,6 +65,7 @@ public class GameMain {
 
     /** Called by the login presenter after a successful login. */
     private void onLoggedIn(String username) {
+        currentUsername = username;
         loadController.execute(username);
     }
 
@@ -70,14 +77,15 @@ public class GameMain {
             openCharacterCreator();
             return;
         }
-        ExploreMain.startGame(character);
+        ExploreMain.startGame(save.getUsername(), character, saveController);
         loginFrame.dispose();
     }
 
     /** No save: open the character creator, which then starts the dungeon. */
     private void openCharacterCreator() {
         SwingCharacterCreatorView view = new SwingCharacterCreatorView(catalog);
-        view.setStartGameHandler(ExploreMain::startGame);
+        view.setStartGameHandler(
+                character -> ExploreMain.startGame(currentUsername, character, saveController));
         SwingCreateCharacterPresenter presenter = new SwingCreateCharacterPresenter(view);
         view.setController(
                 new CreateCharacterController(new CreateCharacterInteractor(catalog, presenter)));
