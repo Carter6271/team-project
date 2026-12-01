@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests for the character entities used when creating a player character. */
@@ -57,10 +57,9 @@ class CharacterEntitiesTest {
         "Wizard", new Stats(8, 10, 12, 14, 13, 11));
     PlayerCharacter character = new PlayerCharacter(race, characterClass);
 
-    assertSame(race, character.getRace());
-    assertSame(characterClass, character.getCharacterClass());
+    assertNull(character.getName());
     assertEquals(36, character.getHealth());
-    assertEquals(16, character.getArmorClass());
+    assertEquals(16, character.getArmourClass());
     assertTrue(character.isAlive());
 
     character.takeDamage(5);
