@@ -4,16 +4,22 @@ import entity.Direction;
 import entity.Dungeon;
 import entity.Item;
 import entity.ItemType;
-import entity.characters.Monster;
 import entity.Room;
+import entity.characters.Monster;
 import entity.characters.Stats;
+import interface_adapter.Dnd5eCatalogGateway;
+import use_case.CatalogGateway;
 
 import java.util.Arrays;
 
 /**
- * Builds a small hard-coded first floor so the Explore screen can be run and
- * demoed on its own. Item names follow D&D 5e equipment / magic items, so the
- * team can later replace this with items fetched from https://www.dnd5eapi.co/.
+ * Builds the first floor of the dungeon.
+ *
+ * <p>The rooms and how they connect are our own design, because the D&D 5e API has
+ * no maps or rooms. Everything inside the rooms comes from the API
+ * (https://www.dnd5eapi.co/): the items through Dnd5eItemDataAccessObject, and the
+ * monster through the team's CatalogGateway. If the API can't be reached, each
+ * room falls back to a hard-coded version of the same thing, so the game still works.</p>
  *
  * <p>This is an example of the Factory pattern: it hides the details of building
  * and connecting rooms behind one method call.</p>
@@ -34,11 +40,23 @@ public final class DungeonFactory {
     }
 
     /**
-     * Builds the first floor: six connected rooms, six items and one monster.
+     * Builds the first floor, loading its items and monster from the D&D 5e API.
      *
      * @return the first floor, with the character at the Entrance
      */
     public static Dungeon createFloorOne() {
+        return createFloorOne(new Dnd5eItemDataAccessObject(), new Dnd5eCatalogGateway());
+    }
+
+    /**
+     * Builds the first floor, loading its contents from the given sources.
+     * Tests use this to pass in fake sources instead of the real API.
+     *
+     * @param items    where to load items from
+     * @param monsters where to load monsters from
+     * @return the first floor, with the character at the Entrance
+     */
+    public static Dungeon createFloorOne(ItemDataAccessInterface items, CatalogGateway monsters) {
         // 1. Create the rooms.
         Room entrance = new Room("Entrance",
                 "Cold air drifts up a crumbling stone stairway. Torches gutter in iron sconces, "
@@ -65,37 +83,76 @@ public final class DungeonFactory {
         hall.connect(Direction.EAST, shrine);
         shrine.connect(Direction.SOUTH, goblinDen);
 
-        // 3. Put items in the rooms: new Item(name, description, type, power).
-        entrance.addItem(new Item("Potion of Healing",
-                "A red liquid that glimmers when agitated. Drinking it restores 2d4 + 2 hit points.",
-                ItemType.POTION, 7));
-        armory.addItem(new Item("Longsword +1",
-                "A finely balanced blade humming with enchantment. +1 to attack and damage rolls.",
-                ItemType.WEAPON, 9));
-        armory.addItem(new Item("Chain Mail",
-                "Heavy interlocking metal rings. Sets your Armor Class to 16.",
-                ItemType.ARMOR, 6));
-        library.addItem(new Item("Potion of Giant Strength",
-                "A cloudy potion with a sliver of fingernail floating in it. "
-                        + "Your Strength becomes 21 for one hour.",
-                ItemType.POTION, 21));
-        shrine.addItem(new Item("Dragon Slayer Greatsword",
-                "A massive blade etched with draconic runes. Deals an extra 3d6 damage to dragons.",
-                ItemType.WEAPON, 12));
-        shrine.addItem(new Item("Shield of Faith",
-                "A blessed shield bearing a sun emblem. +2 to Armor Class.",
-                ItemType.ARMOR, 2));
+        // 3. Put items in the rooms. Each item is loaded from the API by its category
+        //    and index; the Item after it is the fallback if the API can't be reached.
+        entrance.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-healing-common",
+                new Item("Potion of Healing",
+                        "You regain 2d4 + 2 hit points when you drink this potion. "
+                                + "The potion's red liquid glimmers when agitated.",
+                        ItemType.POTION, 2)));
+        armory.addItem(loadItem(items, ItemDataAccessInterface.EQUIPMENT, "longsword",
+                new Item("Longsword", "Martial melee weapon. Damage: 1d8 slashing.",
+                        ItemType.WEAPON, 5)));
+        armory.addItem(loadItem(items, ItemDataAccessInterface.EQUIPMENT, "chain-mail",
+                new Item("Chain Mail", "Heavy armor. Sets your Armor Class to 16.",
+                        ItemType.ARMOR, 6)));
+        library.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-heroism",
+                new Item("Potion of Heroism",
+                        "For 1 hour after drinking it, you gain 10 temporary hit points "
+                                + "and are under the effect of the bless spell.",
+                        ItemType.POTION, 6)));
+        shrine.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "dragon-slayer",
+                new Item("Dragon Slayer",
+                        "You gain a +1 bonus to attack and damage rolls made with this magic weapon. "
+                                + "When you hit a dragon with it, the dragon takes an extra 3d6 damage.",
+                        ItemType.WEAPON, 6)));
+        shrine.addItem(loadItem(items, ItemDataAccessInterface.EQUIPMENT, "shield",
+                new Item("Shield", "A shield. +2 to Armor Class.", ItemType.ARMOR, 2)));
 
         // 4. Add a monster, so walking into the Goblin Den triggers combat (extension 4a).
-        //    Uses the team's Monster entity: new Monster(name, API index, max health,
-        //    armour class, stats). The numbers are the D&D 5e goblin's: 7 HP, AC 15,
+        //    The fallback uses the D&D 5e goblin's real numbers: 7 HP, AC 15,
         //    STR 8, DEX 14, CON 10, INT 10, WIS 8, CHA 8.
-        goblinDen.setMonster(new Monster("Goblin", "goblin", 7, 15,
-                new Stats(8, 14, 10, 10, 8, 8)));
+        goblinDen.setMonster(loadMonster(monsters, "goblin",
+                new Monster("Goblin", "goblin", 7, 15, new Stats(8, 14, 10, 10, 8, 8))));
 
         // 5. Create floor 1, with the character starting at the Entrance.
         return new Dungeon(1,
                 Arrays.asList(entrance, hall, armory, library, shrine, goblinDen),
                 entrance);
+    }
+
+    /**
+     * Loads an item, or uses the fallback if loading fails.
+     *
+     * @param items    where to load it from
+     * @param category EQUIPMENT or MAGIC_ITEMS
+     * @param index    the item's index in the API
+     * @param fallback the item to use if loading fails
+     * @return the loaded item, or the fallback
+     */
+    private static Item loadItem(ItemDataAccessInterface items, String category, String index,
+                                 Item fallback) {
+        Item item = items.getItem(category, index);
+        return item != null ? item : fallback;
+    }
+
+    /**
+     * Loads a monster through the team's CatalogGateway, or uses the fallback if
+     * that fails (e.g. no internet). The gateway reports problems by throwing an
+     * exception, so we catch it here instead of letting the game crash.
+     *
+     * @param monsters where to load it from
+     * @param index    the monster's index in the API
+     * @param fallback the monster to use if loading fails
+     * @return the loaded monster, or the fallback
+     */
+    private static Monster loadMonster(CatalogGateway monsters, String index, Monster fallback) {
+        try {
+            Monster monster = monsters.getMonster(index);
+            return monster != null ? monster : fallback;
+        }
+        catch (RuntimeException e) {
+            return fallback;
+        }
     }
 }
