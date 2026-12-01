@@ -15,10 +15,6 @@
       <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionOutputData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/CombatAction/CombatActionOutputData.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatInteractor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/use_case/combat/StartCombat/StartCombatInteractor.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/view/Combat/CombatView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/view/Combat/CombatView.java" afterDir="false" />
-    <list default="true" id="b7ba1869-bd57-4f10-b475-319ea81fb5b8" name="Changes" comment="fixed a CheckStyle violation">
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,8 +26,6 @@
       <list>
         <option value="Interface" />
         <option value="Class" />
-        <option value="Class" />
-        <option value="Interface" />
       </list>
     </option>
   </component>
@@ -116,61 +110,6 @@
       <entry key="H4" value="1644.2411270619193" />
       <entry key="D1" value="2864.4437654617777" />
       <entry key="W1" value="4198.448161242954" />
-      <entry key="MS100" value="2.40014410909292" />
-      <entry key="MS500" value="5.577715397273578" />
-      <entry key="S2" value="9.117335466988658" />
-      <entry key="S5" value="12.005966581565149" />
-      <entry key="S10" value="15.357742325543208" />
-      <entry key="S30" value="25.657394597306087" />
-      <entry key="S60" value="35.49656763419914" />
-      <entry key="M2" value="46.19549615738585" />
-      <entry key="M5" value="78.48731293450224" />
-      <entry key="M10" value="154.65251666324872" />
-      <entry key="M15" value="234.6215519374459" />
-      <entry key="M30" value="431.2352104288702" />
-      <entry key="H1" value="666.4450612716198" />
-      <entry key="H2" value="885.4868675529012" />
-      <entry key="H4" value="1051.469425347099" />
-      <entry key="D1" value="1455.82569402724" />
-      <entry key="W1" value="1869.0398926344756" />
-    </decayedCancelled>
-    <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="0.0" />
-      <entry key="S60" value="0.0" />
-      <entry key="M2" value="0.0" />
-      <entry key="M5" value="8.938072526582032E-166" />
-      <entry key="M10" value="2.9896609383979326E-83" />
-      <entry key="M15" value="9.632698297714455E-56" />
-      <entry key="M30" value="3.103658856529635E-28" />
-      <entry key="H1" value="1.7617204251894085E-14" />
-      <entry key="H2" value="1.327298167402274E-7" />
-      <entry key="H4" value="3.643210352700181E-4" />
-      <entry key="D1" value="0.2672477399858479" />
-      <entry key="W1" value="0.8281911346903402" />
-    </decayedSelected>
-    <decayedShown>
-      <entry key="MS100" value="2.29354573974213" />
-      <entry key="MS500" value="5.4174891093139514" />
-      <entry key="S2" value="8.793214687865397" />
-      <entry key="S5" value="11.671665210335838" />
-      <entry key="S10" value="15.040118479050394" />
-      <entry key="S30" value="25.420805225866154" />
-      <entry key="S60" value="35.326241002354294" />
-      <entry key="M2" value="46.08619819092176" />
-      <entry key="M5" value="78.43447976783867" />
-      <entry key="M10" value="154.62354675650633" />
-      <entry key="M15" value="234.60123579054468" />
-      <entry key="M30" value="431.2240819859775" />
-      <entry key="H1" value="666.4388472588607" />
-      <entry key="H2" value="885.4832052074519" />
-      <entry key="H4" value="1051.4675747984543" />
-      <entry key="D1" value="1456.092278258417" />
-      <entry key="W1" value="1869.8679374386543" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -201,7 +140,6 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "#12 on use-case-3-NEW",
-    "git-widget-placeholder": "play-button",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "node.js.detected.package.eslint": "true",
@@ -217,9 +155,6 @@
   <component name="RunManager" selected="Application.CreateCharacterMain">
     <configuration name="CreateCharacterMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="app.CreateCharacterMain" />
-  <component name="RunManager" selected="Application.Main">
-    <configuration name="ExploreMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="app.ExploreMain" />
       <module name="TeamProject" />
       <extension name="coverage">
         <pattern>
@@ -268,9 +203,6 @@
       <module name="TeamProject" />
       <option name="PACKAGE_NAME" value="" />
       <option name="TEST_OBJECT" value="package" />
-    <configuration name="main" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="main" />
-      <module name="TeamProject" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -282,11 +214,6 @@
         <item itemvalue="Application.Main" />
         <item itemvalue="Application.app.calogin.Main" />
         <item itemvalue="Application.SaveMain" />
-        <item itemvalue="Application.Main" />
-        <item itemvalue="Application.app.calogin.Main" />
-        <item itemvalue="Application.SaveMain" />
-        <item itemvalue="Application.ExploreMain" />
-        <item itemvalue="Application.main" />
       </list>
     </recent_temporary>
   </component>
