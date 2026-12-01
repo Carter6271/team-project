@@ -3,20 +3,17 @@ package view.Combat;
 import interface_adapter.combat.CombatState;
 import interface_adapter.combat.CombatViewModel;
 import interface_adapter.combat.CombatViewModelListener;
-import interface_adapter.combat.CombatController;
+import interface_adapter.combat.StartCombatController;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
-import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -34,8 +31,8 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     /** Where this view gets its data from. */
     private final CombatViewModel viewModel;
 
-    /** Called when the player chooses to attack. */
-    private CombatController combatController;
+    /** Called when the player starts combat. */
+    private StartCombatController startCombatController;
 
     // ----- Swing components -----
 
@@ -50,6 +47,7 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     private final JTextArea combatLogArea = new JTextArea(8, 40);
 
     private final JButton attackButton = new JButton("Attack");
+    private final JButton itemsButton = new JButton("Items");
 
     /**
      * Builds the screen and starts listening to the view model.
@@ -68,7 +66,7 @@ public class CombatView extends JPanel implements CombatViewModelListener{
         add(buildCombatantsPanel(), BorderLayout.CENTER);
         add(buildBottomPanel(), BorderLayout.SOUTH);
 
-        wireActions();
+        //wireActions();
 
         // Display the initial state.
         setFields(viewModel.getState());
@@ -79,7 +77,9 @@ public class CombatView extends JPanel implements CombatViewModelListener{
      *
      * @param combatController the controller
      */
-    public void setCombatController(CombatController combatController) {this.combatController = combatController;}
+    public void setCombatController(StartCombatController combatController) {
+        this.startCombatController = combatController;
+    }
 
     /**
      * @return this screen's name in the CardLayout
@@ -165,6 +165,7 @@ public class CombatView extends JPanel implements CombatViewModelListener{
 
         JPanel actionsPanel = new JPanel();
         actionsPanel.add(attackButton);
+        actionsPanel.add(itemsButton);
 
         JPanel panel = new JPanel(new BorderLayout(5, 10));
         panel.add(logScroll, BorderLayout.CENTER);
@@ -180,13 +181,13 @@ public class CombatView extends JPanel implements CombatViewModelListener{
     /**
      * Connects the attack button to the controller.
      */
-    private void wireActions() {
-        attackButton.addActionListener(e -> {
-            if (combatController != null) {
-                combatController.attack();
-            }
-        });
-    }
+    //private void wireActions() {
+    //    attackButton.addActionListener(e -> {
+    //        if (combatController != null) {
+    //            combatController.execute();
+    //        }
+    //    });
+    //}
 
     // =========================================================================
     // Updates from the view model

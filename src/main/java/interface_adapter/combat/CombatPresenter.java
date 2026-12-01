@@ -1,9 +1,9 @@
 package interface_adapter.combat;
 
-import use_case.combat.CombatOutputBoundary;
-import use_case.combat.CombatOutputData;
+import use_case.combat.StartCombat.StartCombatOutputBoundary;
+import use_case.combat.StartCombat.StartCombatOutputData;
 
-public class CombatPresenter implements CombatOutputBoundary {
+public class CombatPresenter implements StartCombatOutputBoundary {
     private final CombatViewModel viewModel;
 
     public CombatPresenter(CombatViewModel viewModel) {
@@ -11,10 +11,9 @@ public class CombatPresenter implements CombatOutputBoundary {
     }
 
     @Override
-    public void prepareSuccessView(CombatOutputData outputData) {
+    public void prepareSuccessView(StartCombatOutputData outputData) {
         CombatState state = new CombatState();
 
-        state.setCharacterName(outputData.getCharacterName());
         state.setMonsterName(outputData.getMonsterName());
 
         state.setCharacterHealth(outputData.getCharacterHealth());

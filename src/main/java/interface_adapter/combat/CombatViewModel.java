@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CombatViewModel {
-    public static final String TITLE = "Combat";
+    public static final String TITLE = "combat";
 
     private CombatState state = new CombatState();
 

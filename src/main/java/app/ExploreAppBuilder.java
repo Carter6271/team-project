@@ -1,7 +1,7 @@
 package app;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.combat.CombatController;
+import interface_adapter.combat.StartCombatController;
 import interface_adapter.combat.CombatPresenter;
 import interface_adapter.combat.CombatViewModel;
 import interface_adapter.explore.ExploreViewModel;
@@ -9,14 +9,15 @@ import interface_adapter.explore.MoveController;
 import interface_adapter.explore.MovePresenter;
 import interface_adapter.explore.PickUpItemController;
 import interface_adapter.explore.PickUpItemPresenter;
+import use_case.combat.StartCombat.StartCombatInputData;
 import use_case.explore.ExploreDataAccessInterface;
 import use_case.explore.move.MoveInputBoundary;
 import use_case.explore.move.MoveInteractor;
 import use_case.explore.pick_up_item.PickUpItemInputBoundary;
 import use_case.explore.pick_up_item.PickUpItemInteractor;
 import use_case.combat.CombatDataAccessInterface;
-import use_case.combat.CombatInputBoundary;
-import use_case.combat.CombatInteractor;
+import use_case.combat.StartCombat.StartCombatInputBoundary;
+import use_case.combat.StartCombat.StartCombatInteractor;
 import data_access.RandomDiceRoller;
 import view.ExploreView;
 import view.Combat.CombatView;
@@ -97,17 +98,22 @@ public class ExploreAppBuilder {
         // Combat currently does not read or write through its DAO; this placeholder
         // satisfies the boundary until combat persistence is implemented.
         CombatDataAccessInterface combatDataAccess = new CombatDataAccessInterface() { };
-        CombatInputBoundary combatInteractor = new CombatInteractor(
+        StartCombatInputBoundary startCombatInteractor = new StartCombatInteractor(
                 combatDataAccess, combatPresenter, new RandomDiceRoller());
-        CombatController combatController = new CombatController(combatInteractor);
+        StartCombatController combatController = new StartCombatController(startCombatInteractor);
 
         // Attach the controller to the registered Combat card.
         // (The view is registered in addCombatView.)
         combatView.setCombatController(combatController);
 
+        if (dataAccess.getDungeon().getCurrentRoom().getMonster() != null) {
+            combatController.execute(new StartCombatInputData(dataAccess.getPlayerCharacter(),
+                    dataAccess.getDungeon().getCurrentRoom().getMonster()));
+        }
         // Move: presenter -> interactor -> controller -> view.
         MovePresenter movePresenter = new MovePresenter(exploreViewModel, viewManagerModel);
-        MoveInputBoundary moveInteractor = new MoveInteractor(dataAccess, movePresenter, combatController);
+
+        MoveInputBoundary moveInteractor = new MoveInteractor(dataAccess, movePresenter, startCombatInteractor);
         moveController = new MoveController(moveInteractor);
         exploreView.setMoveController(moveController);
 
