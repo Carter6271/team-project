@@ -1,5 +1,9 @@
 package app;
 
+import data_access.RandomDungeonGenerator;
+import interface_adapter.ViewManagerModel;
+import interface_adapter.explore.DescendController;
+import interface_adapter.explore.DescendPresenter;
 import data_access.InMemoryCombatDataAccessObject;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.combat.StartCombatController;
@@ -15,6 +19,8 @@ import use_case.combat.StartCombat.StartCombatInputData;
 import use_case.combat.CombatAction.CombatActionInputBoundary;
 import use_case.combat.CombatAction.CombatActionInteractor;
 import use_case.explore.ExploreDataAccessInterface;
+import use_case.explore.FloorGenerator;
+import use_case.explore.descend.DescendInteractor;
 import use_case.explore.move.MoveInputBoundary;
 import use_case.explore.move.MoveInteractor;
 import use_case.explore.pick_up_item.PickUpItemInputBoundary;
@@ -55,6 +61,8 @@ public class ExploreAppBuilder {
     private CombatViewModel combatViewModel;
     private CombatView combatView;
     private MoveController moveController;
+    /** Builds floors 2, 3, ... when the player goes down the stairs. */
+    private FloorGenerator floorGenerator;
 
     /**
      * Creates the builder.
@@ -66,6 +74,18 @@ public class ExploreAppBuilder {
         cardPanel.setLayout(cardLayout);
         // The ViewManager registers itself as a listener, so we don't need to keep a reference.
         new ViewManager(cardPanel, cardLayout, viewManagerModel);
+    }
+
+    /**
+     * Sets how new floors are built when the player goes down the stairs.
+     * Optional: if this isn't called, random floors filled from the D&D 5e API are used.
+     *
+     * @param floorGenerator the floor generator
+     * @return this builder, for chaining
+     */
+    public ExploreAppBuilder withFloorGenerator(FloorGenerator floorGenerator) {
+        this.floorGenerator = floorGenerator;
+        return this;
     }
 
     /**
@@ -124,6 +144,14 @@ public class ExploreAppBuilder {
         PickUpItemPresenter pickUpPresenter = new PickUpItemPresenter(exploreViewModel);
         PickUpItemInputBoundary pickUpInteractor = new PickUpItemInteractor(dataAccess, pickUpPresenter);
         exploreView.setPickUpItemController(new PickUpItemController(pickUpInteractor));
+
+        // Descend (go down the stairs): same chain, plus a floor generator.
+        if (floorGenerator == null) {
+            floorGenerator = new RandomDungeonGenerator();
+        }
+        DescendPresenter descendPresenter = new DescendPresenter(exploreViewModel);
+        DescendInteractor descendInteractor = new DescendInteractor(dataAccess, floorGenerator, descendPresenter);
+        exploreView.setDescendController(new DescendController(descendInteractor));
         return this;
     }
 

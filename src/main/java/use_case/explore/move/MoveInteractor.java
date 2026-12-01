@@ -7,10 +7,6 @@ import entity.Room;
 import use_case.combat.StartCombat.StartCombatInputBoundary;
 import use_case.combat.StartCombat.StartCombatInputData;
 import use_case.explore.ExploreDataAccessInterface;
-import use_case.explore.ItemData;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Use Case 2, steps 1-4: move the character into a neighbouring room.
@@ -110,25 +106,6 @@ public class MoveInteractor implements MoveInputBoundary {
      * @return data describing the current room and the inventory
      */
     private MoveOutputData buildOutput(Dungeon dungeon, Inventory inventory) {
-        Room room = dungeon.getCurrentRoom();
-
-        // Turn each Direction into its name ("NORTH"), so outer layers only see Strings.
-        List<String> exits = new ArrayList<>();
-        for (Direction d : room.getExitDirections()) {
-            exits.add(d.name());
-        }
-
-        // Only pass a monster name if a living monster is here.
-        String monsterName = room.monsterPresent() ? room.getMonster().getName() : null;
-
-        return new MoveOutputData(
-                dungeon.getFloorNumber(),
-                room.getName(),
-                room.getDescription(),
-                ItemData.fromAll(room.getItems()),
-                exits,
-                ItemData.fromAll(inventory.getItems()),
-                inventory.getMaxCapacity(),
-                monsterName);
+        return MoveOutputData.describe(dungeon, inventory);
     }
 }

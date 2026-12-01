@@ -17,8 +17,8 @@ import java.awt.event.WindowEvent;
  * or start it from GameMain / the character creator.
  */
 public class ExploreMain {
-    /** Small on purpose, so the "inventory full" case is easy to try. */
-    private static final int INVENTORY_CAPACITY = 3;
+    /** How many items the player can carry. */
+    private static final int INVENTORY_CAPACITY = 10;
 
     /**
      * Starts the program.
