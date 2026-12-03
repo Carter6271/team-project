@@ -9,7 +9,11 @@ import use_case.combat.StartCombat.StartCombatOutputBoundary;
 import use_case.combat.StartCombat.StartCombatOutputData;
 import use_case.explore.ExploreDataAccessInterface;
 
+import javax.swing.Timer;
+
 public class CombatPresenter implements StartCombatOutputBoundary, CombatActionOutputBoundary {
+    private static final int VICTORY_ACKNOWLEDGEMENT_DELAY_MS = 2800;
+
     private final CombatViewModel viewModel;
     private final ExploreViewModel exploreViewModel;
     private final ViewManagerModel viewManagerModel;
@@ -80,7 +84,11 @@ public class CombatPresenter implements StartCombatOutputBoundary, CombatActionO
         exploreState.setPendingItemName(null);
         exploreViewModel.notifyStateChanged();
 
-        viewManagerModel.setState(exploreViewModel.getViewName());
-        viewManagerModel.notifyViewChanged();
+        Timer returnTimer = new Timer(VICTORY_ACKNOWLEDGEMENT_DELAY_MS, event -> {
+            viewManagerModel.setState(exploreViewModel.getViewName());
+            viewManagerModel.notifyViewChanged();
+        });
+        returnTimer.setRepeats(false);
+        returnTimer.start();
     }
 }

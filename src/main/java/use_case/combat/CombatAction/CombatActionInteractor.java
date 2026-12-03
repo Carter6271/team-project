@@ -69,7 +69,10 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
 
         message.append("\nYou attack using your ").append(statName).append(".");
         if (attackRoll >= monster.getArmorClass()) {
-            int damage = diceRoller.roll(2, 4);
+            String playerClass = character.getCharacterClass().getName();
+
+            int damage = getDamageDice(playerClass, diceRoller);
+
             monster.takeDamage(damage);
             message.append("\nYou rolled ").append(attackRoll).append(" and hit!")
                     .append("\nThe monster took ").append(damage).append(" damage.");
@@ -116,5 +119,31 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
             attackingStatName = "charisma";
         }
         return attackingStatName;
+    }
+
+    @NotNull
+    private static int getDamageDice(String characterClass, DiceRoller diceRoller) {
+        int damageRoll;
+        switch (characterClass) {
+            case "Barbarian":
+            case "Paladin":
+                damageRoll = diceRoller.roll(1, 12); break;
+            case "Bard":
+            case "Druid":
+            case "Cleric":
+                damageRoll = diceRoller.roll(1, 8); break;
+            case "Monk":
+            case "Wizard":
+                damageRoll = diceRoller.roll(1, 10); break;
+            case "Fighter":
+            case "Ranger":
+            case "Sorcerer":
+                damageRoll = diceRoller.roll(2, 6); break;
+            case "Rogue":
+            case "Warlock":
+                damageRoll = diceRoller.roll(3, 4); break;
+            default: damageRoll = diceRoller.roll(1, 6); break;
+        }
+        return damageRoll;
     }
 }

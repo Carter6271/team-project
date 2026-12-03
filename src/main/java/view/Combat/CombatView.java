@@ -42,6 +42,8 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
 
     private CombatActionController combatActionController;
 
+    private static final int ATTACK_DELAY_MS = 800;
+
     // ----- Swing components -----
 
     private final JLabel titleLabel = new JLabel("COMBAT", SwingConstants.CENTER);
@@ -251,7 +253,7 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
         }
 
         monsterTurnScheduled = true;
-        Timer timer = new Timer(700, event -> {
+        Timer timer = new Timer(ATTACK_DELAY_MS, event -> {
             monsterTurnScheduled = false;
             combatActionController.attack(new CombatActionInputData(
                     CombatActionInputData.Action.ATTACK, null));
