@@ -120,8 +120,6 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
         }
         return attackingStatName;
     }
-
-    @NotNull
     private static int getDamageDice(String characterClass, DiceRoller diceRoller) {
         int damageRoll;
         switch (characterClass) {

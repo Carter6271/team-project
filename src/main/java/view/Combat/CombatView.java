@@ -25,6 +25,8 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 
 /**
@@ -214,17 +216,33 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
     private void wireActions() {
         attackButton.addActionListener(e -> {
             if (combatActionController != null) {
-                combatActionController.attack(new CombatActionInputData(
+                combatActionController.execute(new CombatActionInputData(
                         CombatActionInputData.Action.ATTACK, null));
             }
         });
-        itemsButton.addActionListener(e -> {
-            String itemName = inventoryList.getSelectedValue();
-            if (combatActionController != null && itemName != null) {
-                combatActionController.attack(new CombatActionInputData(
-                        CombatActionInputData.Action.USE_ITEM, itemName));
+        itemsButton.addActionListener(e -> useSelectedItem());
+        inventoryList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (event.getClickCount() == 2) {
+                    int clickedIndex = inventoryList.locationToIndex(event.getPoint());
+                    if (clickedIndex >= 0
+                            && inventoryList.getCellBounds(clickedIndex, clickedIndex)
+                            .contains(event.getPoint())) {
+                        inventoryList.setSelectedIndex(clickedIndex);
+                        useSelectedItem();
+                    }
+                }
             }
         });
+    }
+
+    private void useSelectedItem() {
+        String itemName = inventoryList.getSelectedValue();
+        if (combatActionController != null && itemName != null) {
+            combatActionController.execute(new CombatActionInputData(
+                    CombatActionInputData.Action.USE_ITEM, itemName));
+        }
     }
 
     // =========================================================================
@@ -255,7 +273,7 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
         monsterTurnScheduled = true;
         Timer timer = new Timer(ATTACK_DELAY_MS, event -> {
             monsterTurnScheduled = false;
-            combatActionController.attack(new CombatActionInputData(
+            combatActionController.execute(new CombatActionInputData(
                     CombatActionInputData.Action.ATTACK, null));
         });
         timer.setRepeats(false);
