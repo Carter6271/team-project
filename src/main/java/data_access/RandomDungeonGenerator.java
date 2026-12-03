@@ -53,9 +53,17 @@ public class RandomDungeonGenerator implements FloorGenerator {
 
     /**
      * Which monsters can appear, by API index. Monsters are Use Case 3 (combat),
-     * so this list is easy to change; for now every floor has a goblin.
+     * so this list is easy to change; for now every list includes every monster of CR (challenge rating) 0.25.
      */
-    private static final String[] MONSTER_INDEXES = {"goblin"};
+    private static final String[] MONSTER_INDEXES = {
+            "acolyte", "axe-beak", "blink-dog", "boar", "constrictor-snake", "draft-horse",
+            "dretch", "drow", "elk", "flying-sword", "giant-badger", "giant-bat",
+            "giant-centipede", "giant-frog", "giant-lizard", "giant-owl",
+            "giant-poisonous-snake", "giant-wolf-spider", "goblin", "grimlock", "panther",
+            "pseudodragon", "riding-horse", "skeleton", "sprite", "steam-mephit",
+            "swarm-of-bats", "swarm-of-rats", "swarm-of-ravens", "violet-fungus", "wolf",
+            "zombie"
+    };
 
     /** Name and description of the room where each new floor starts. */
     private static final String[] START_ROOM = {"Stair Landing",
