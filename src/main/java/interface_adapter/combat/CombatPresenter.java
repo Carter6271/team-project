@@ -1,15 +1,28 @@
 package interface_adapter.combat;
 
+import interface_adapter.ViewManagerModel;
+import interface_adapter.explore.ExploreState;
+import interface_adapter.explore.ExploreViewModel;
 import use_case.combat.CombatAction.CombatActionOutputBoundary;
 import use_case.combat.CombatAction.CombatActionOutputData;
 import use_case.combat.StartCombat.StartCombatOutputBoundary;
 import use_case.combat.StartCombat.StartCombatOutputData;
+import use_case.explore.ExploreDataAccessInterface;
 
 public class CombatPresenter implements StartCombatOutputBoundary, CombatActionOutputBoundary {
     private final CombatViewModel viewModel;
+    private final ExploreViewModel exploreViewModel;
+    private final ViewManagerModel viewManagerModel;
+    private final ExploreDataAccessInterface exploreDataAccess;
 
-    public CombatPresenter(CombatViewModel viewModel) {
+    public CombatPresenter(CombatViewModel viewModel,
+                           ExploreViewModel exploreViewModel,
+                           ViewManagerModel viewManagerModel,
+                           ExploreDataAccessInterface exploreDataAccess) {
         this.viewModel = viewModel;
+        this.exploreViewModel = exploreViewModel;
+        this.viewManagerModel = viewManagerModel;
+        this.exploreDataAccess = exploreDataAccess;
     }
 
     @Override
@@ -50,5 +63,24 @@ public class CombatPresenter implements StartCombatOutputBoundary, CombatActionO
         state.setCharacterWon(outputData.isCharacterWon());
 
         viewModel.setState(state);
+
+        if (outputData.isCombatFinished() && outputData.isCharacterWon()) {
+            clearCurrentRoomMonster(outputData.getMonsterName());
+        }
+    }
+
+    private void clearCurrentRoomMonster(String monsterName) {
+        var dungeon = exploreDataAccess.getDungeon();
+        dungeon.getCurrentRoom().setMonster(null);
+        exploreDataAccess.saveState(dungeon, exploreDataAccess.getInventory());
+
+        ExploreState exploreState = exploreViewModel.getState();
+        exploreState.setMessage("You defeated the " + monsterName + ". You can continue exploring.");
+        exploreState.setError(false);
+        exploreState.setPendingItemName(null);
+        exploreViewModel.notifyStateChanged();
+
+        viewManagerModel.setState(exploreViewModel.getViewName());
+        viewManagerModel.notifyViewChanged();
     }
 }

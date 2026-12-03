@@ -324,6 +324,7 @@ public class RandomDungeonGenerator implements FloorGenerator {
         }
         // The D&D 5e goblin: 7 HP, AC 15, STR 8, DEX 14, CON 10, INT 10, WIS 8, CHA 8.
         return new Monster("Goblin", "goblin", 7, 15, new Stats(8, 14, 10, 10, 8, 8));
+
     }
 
     /**
