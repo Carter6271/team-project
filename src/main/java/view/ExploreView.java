@@ -58,6 +58,12 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
      * (Not used anywhere at the moment, so it could be removed.)
      */
     private static final String[] DIRECTIONS = {"NORTH", "WEST", "EAST", "SOUTH"};
+    /** Width of the item description box in the "examine item" dialog, in pixels. */
+    private static final int DIALOG_WIDTH = 420;
+    /** Roughly how many characters fit on one line of that box. */
+    private static final int DIALOG_COLUMNS = 40;
+    /** Longer descriptions than this (in pixels) get a scroll bar. */
+    private static final int DIALOG_MAX_HEIGHT = 300;
 
     /** Where this view gets its data from. */
     private final ExploreViewModel viewModel;
@@ -296,7 +302,7 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
         // A dialog with two custom buttons. It returns 0 for the first button,
         // 1 for the second, or -1 if the dialog was closed.
         Object[] options = {"Save to inventory", "Drop it"};
-        int choice = JOptionPane.showOptionDialog(this, details, itemName,
+        int choice = JOptionPane.showOptionDialog(this, wrapped(details), itemName,
                 JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
 
         if (choice == 0) {
@@ -304,6 +310,35 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
             pickUpItemController.execute(itemName);
         }
         // Step 9: "Drop it" (or closing the dialog): nothing happens.
+    }
+
+    /**
+     * Puts long text in a fixed-width box that wraps at word boundaries, so item
+     * descriptions from the API (which can be several paragraphs long) don't make
+     * the dialog wider than the screen. Very long text gets a scroll bar.
+     *
+     * @param text the text to show
+     * @return a component to pass to JOptionPane instead of the plain String
+     */
+    private JScrollPane wrapped(String text) {
+        JTextArea area = new JTextArea(text);
+        area.setEditable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setOpaque(false);
+        // Use the same font as normal dialog text, not the typewriter font text areas default to.
+        area.setFont(new JLabel().getFont());
+        // Fixed width; the height grows with the text, up to a maximum.
+        area.setColumns(DIALOG_COLUMNS);
+        area.setSize(new Dimension(DIALOG_WIDTH, Short.MAX_VALUE));
+        int height = Math.min(area.getPreferredSize().height, DIALOG_MAX_HEIGHT);
+
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setPreferredSize(new Dimension(DIALOG_WIDTH, height + 4));
+        return scroll;
     }
 
     /**
