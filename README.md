@@ -40,7 +40,7 @@ Add login as a shared use case based on the course's login example.
 
 • Success outcome: A new character with a defined race, class, and stats is created. The game is ready to start.
 
-• Main success scenario:
+• app.CreateCharacterMain success scenario:
 ```text
 1. Player chooses to start a new game
 2. System displays the available races and classes for a character
@@ -64,7 +64,7 @@ n/a
 
 • Trigger: The player chooses a direction to move towards a room or an item.
 
-• Main success scenario:
+• app.CreateCharacterMain success scenario:
 
     1.  Player chooses a direction to move.
     
@@ -109,7 +109,7 @@ n/a
 
 • Success outcome: The monster is defeated, its defeat is recorded, and the player can continue exploring the dungeon. The character's remaining health and any changes to their inventory are preserved.
 
-• Main success scenario:
+• app.CreateCharacterMain success scenario:
 ```text
   1. The player enters a room with a monster
 
@@ -172,7 +172,7 @@ n/a
 
 • Trigger: The player chooses "Save game", "Load game", or "Leaderboard" from the menu.
 
-• Main success scenario:
+• app.CreateCharacterMain success scenario:
 ```text
 1. Player chooses "Save game".
 2. System collects the current game state (character stats, inventory, current floor, current room).
