@@ -23,6 +23,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
@@ -93,6 +94,10 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
     private final JButton westButton = new JButton("West");
     /** Only shown in rooms that have stairs leading down. */
     private final JButton stairsButton = new JButton("Go down the stairs");
+    /** Saves (through the window-closing autosave) and quits the game. */
+    private final JButton exitButton = new JButton("Exit game");
+    /** What "Exit game" does. Set by the app builder. */
+    private Runnable exitAction;
 
     /**
      * Builds the screen and starts listening to the view model.
@@ -141,6 +146,16 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
      */
     public void setDescendController(DescendController descendController) {
         this.descendController = descendController;
+    }
+
+    /**
+     * Sets what "Exit game" does (called by the app builder). The builder closes the
+     * window, which also runs the autosave registered in ExploreMain.
+     *
+     * @param exitAction the action that saves and quits
+     */
+    public void setExitAction(Runnable exitAction) {
+        this.exitAction = exitAction;
     }
 
     /** @return this screen's name in the CardLayout */
@@ -242,9 +257,14 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
 
         messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
+        // "Exit game" sits in the bottom-right corner, away from the movement buttons.
+        JPanel exitRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        exitRow.add(exitButton);
+
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.add(messageLabel, BorderLayout.NORTH);
         panel.add(compassWrapper, BorderLayout.CENTER);
+        panel.add(exitRow, BorderLayout.SOUTH);
         return panel;
     }
 
@@ -265,6 +285,16 @@ public class ExploreView extends JPanel implements ExploreViewModelListener {
             }
             finally {
                 setCursor(Cursor.getDefaultCursor());
+            }
+        });
+
+        // Exit: ask first, so a misclick doesn't end the game.
+        exitButton.addActionListener(e -> {
+            int answer = JOptionPane.showConfirmDialog(this,
+                    "Exit the game? Your progress is saved.", "Exit game",
+                    JOptionPane.YES_NO_OPTION);
+            if (answer == JOptionPane.YES_OPTION && exitAction != null) {
+                exitAction.run();
             }
         });
 

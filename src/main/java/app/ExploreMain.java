@@ -1,8 +1,7 @@
 package app;
 
 import data_access.InMemoryExploreDataAccessObject;
-import data_access.DungeonFactory;
-import interface_adapter.Dnd5eCatalogGateway;
+import data_access.RandomDungeonGenerator;
 import interface_adapter.save.SaveController;
 import entity.Inventory;
 import entity.characters.PlayerCharacter;
@@ -27,7 +26,7 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null, null, null));
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1));
     }
 
     /** Opens the Explore program with the character created by the character creator (no saving). */
@@ -36,24 +35,44 @@ public class ExploreMain {
     }
 
     /**
-     * Opens the Explore program for a logged-in player.
+     * Opens the Explore program for a logged-in player, starting on floor 1.
      * The game is saved automatically when the window is closed.
      */
     public static void startGame(String username, PlayerCharacter character, SaveController saveController) {
+        startGame(username, character, saveController, 1);
+    }
+
+    /**
+     * Opens the Explore program for a logged-in player, starting on the given floor.
+     * Used when loading a save, so a player who didn't die continues where they left off.
+     * The game is saved automatically when the window is closed.
+     *
+     * @param username       the logged-in player
+     * @param character      the player's character
+     * @param saveController saves the game when the window closes
+     * @param floor          the floor to start on (1 = the hand-made first floor)
+     */
+    public static void startGame(String username, PlayerCharacter character, SaveController saveController,
+                                 int floor) {
         if (character == null) {
             throw new IllegalArgumentException("Player character required");
         }
-        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController));
+        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController, floor));
     }
 
-    private static void showExplore(String username, PlayerCharacter character, SaveController saveController) {
+    private static void showExplore(String username, PlayerCharacter character, SaveController saveController,
+                                    int floor) {
+        // One generator builds the starting floor and every floor below it.
+        // Floor 1 is the hand-made floor; deeper floors are random (see RandomDungeonGenerator).
+        RandomDungeonGenerator floors = new RandomDungeonGenerator();
         InMemoryExploreDataAccessObject dataAccess =
                 new InMemoryExploreDataAccessObject(
-                        DungeonFactory.createFloorOne(new Dnd5eCatalogGateway()),
+                        floors.generateFloor(Math.max(1, floor)),
                         new Inventory(INVENTORY_CAPACITY),
                         character);
 
         JFrame frame = new ExploreAppBuilder(dataAccess)
+                .withFloorGenerator(floors)
                 .addExploreView()
                 .addCombatView()
                 .addExploreUseCases()

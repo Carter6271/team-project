@@ -11,6 +11,7 @@ import interface_adapter.Dnd5eCatalogGateway;
 import use_case.CatalogGateway;
 
 import java.util.Arrays;
+import java.util.Random;
 
 /**
  * Builds the first floor of the dungeon.
@@ -34,6 +35,9 @@ import java.util.Arrays;
  * </pre>
  */
 public final class DungeonFactory {
+
+    /** Seed for floor 1's item bonuses, so floor 1 is the same on every run (handy for demos). */
+    private static final long FLOOR_ONE_ITEM_SEED = 207;
 
     /** Only static methods, so this class is never instantiated. */
     private DungeonFactory() {
@@ -69,6 +73,9 @@ public final class DungeonFactory {
      * @return the first floor, with the character at the Entrance
      */
     public static Dungeon createFloorOne(ItemDataAccessInterface items, CatalogGateway monsters) {
+        // Rolls each item's random bonus (see ItemFactory).
+        Random effects = new Random(FLOOR_ONE_ITEM_SEED);
+
         // 1. Create the rooms.
         Room entrance = new Room("Entrance",
                 "Cold air drifts up a crumbling stone stairway. Torches gutter in iron sconces, "
@@ -101,28 +108,28 @@ public final class DungeonFactory {
 
         // 3. Put items in the rooms. Each item is loaded from the API by its category
         //    and index; the Item after it is the fallback if the API can't be reached.
-        entrance.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-healing-common",
+        entrance.addItem(loadItem(items, effects, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-healing-common",
                 new Item("Potion of Healing",
                         "You regain 2d4 + 2 hit points when you drink this potion. "
                                 + "The potion's red liquid glimmers when agitated.",
                         ItemType.POTION, 2)));
-        armory.addItem(loadItem(items, ItemDataAccessInterface.EQUIPMENT, "longsword",
+        armory.addItem(loadItem(items, effects, ItemDataAccessInterface.EQUIPMENT, "longsword",
                 new Item("Longsword", "Martial melee weapon. Damage: 1d8 slashing.",
                         ItemType.WEAPON, 5)));
-        armory.addItem(loadItem(items, ItemDataAccessInterface.EQUIPMENT, "chain-mail",
+        armory.addItem(loadItem(items, effects, ItemDataAccessInterface.EQUIPMENT, "chain-mail",
                 new Item("Chain Mail", "Heavy armor. Sets your Armor Class to 16.",
                         ItemType.ARMOR, 6)));
-        library.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-heroism",
+        library.addItem(loadItem(items, effects, ItemDataAccessInterface.MAGIC_ITEMS, "potion-of-heroism",
                 new Item("Potion of Heroism",
                         "For 1 hour after drinking it, you gain 10 temporary hit points "
                                 + "and are under the effect of the bless spell.",
                         ItemType.POTION, 6)));
-        shrine.addItem(loadItem(items, ItemDataAccessInterface.MAGIC_ITEMS, "dragon-slayer",
+        shrine.addItem(loadItem(items, effects, ItemDataAccessInterface.MAGIC_ITEMS, "dragon-slayer",
                 new Item("Dragon Slayer",
                         "You gain a +1 bonus to attack and damage rolls made with this magic weapon. "
                                 + "When you hit a dragon with it, the dragon takes an extra 3d6 damage.",
                         ItemType.WEAPON, 6)));
-        shrine.addItem(loadItem(items, ItemDataAccessInterface.EQUIPMENT, "shield",
+        shrine.addItem(loadItem(items, effects, ItemDataAccessInterface.EQUIPMENT, "shield",
                 new Item("Shield", "A shield. +2 to Armor Class.", ItemType.ARMOR, 2)));
 
         // 4. Add a monster, so walking into the Goblin Den triggers combat (extension 4a).
@@ -139,18 +146,20 @@ public final class DungeonFactory {
   
 
     /**
-     * Loads an item, or uses the fallback if loading fails.
+     * Loads an item, or uses the fallback if loading fails, then gives it a random
+     * effect and a short description (see ItemFactory).
      *
      * @param items    where to load it from
+     * @param effects  rolls the item's random bonus
      * @param category EQUIPMENT or MAGIC_ITEMS
      * @param index    the item's index in the API
      * @param fallback the item to use if loading fails
      * @return the loaded item, or the fallback
      */
-    private static Item loadItem(ItemDataAccessInterface items, String category, String index,
-                                 Item fallback) {
+    private static Item loadItem(ItemDataAccessInterface items, Random effects, String category,
+                                 String index, Item fallback) {
         Item item = items.getItem(category, index);
-        return item != null ? item : fallback;
+        return ItemFactory.withRandomEffect(item != null ? item : fallback, effects);
     }
 
     /**

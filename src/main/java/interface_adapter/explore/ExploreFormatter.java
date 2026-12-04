@@ -34,9 +34,9 @@ final class ExploreFormatter {
      * Builds the text shown in the "examine item" dialog for each item, e.g.
      * <pre>
      * Potion of Healing
-     * Type: Potion    Power: +2
+     * Potion
      *
-     * A red liquid that...
+     * Use in combat to restore 7 HP.
      * </pre>
      *
      * @param items the items
@@ -45,8 +45,10 @@ final class ExploreFormatter {
     static List<String> details(List<ItemData> items) {
         List<String> details = new ArrayList<>();
         for (ItemData item : items) {
+            // The description already says what the item does (e.g. "+2 attack while you
+            // carry it."), so only the name and type are added above it.
             details.add(item.getName() + "\n"
-                    + "Type: " + capitalise(item.getType()) + "    Power: +" + item.getValue() + "\n\n"
+                    + capitalise(item.getType()) + "\n\n"
                     + item.getDescription());
         }
         return details;
