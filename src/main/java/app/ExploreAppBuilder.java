@@ -119,7 +119,8 @@ public class ExploreAppBuilder {
     public ExploreAppBuilder addExploreUseCases() {
         // Combat is started by Move when it enters a room containing a monster.
         if (combatViewModel == null) addCombatView();
-        CombatPresenter combatPresenter = new CombatPresenter(combatViewModel);
+        CombatPresenter combatPresenter = new CombatPresenter(combatViewModel, exploreViewModel,
+                viewManagerModel, dataAccess);
         CombatDataAccessInterface combatDataAccess = new InMemoryCombatDataAccessObject();
         CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor(combatDataAccess,
                 combatPresenter, new RandomDiceRoller());
