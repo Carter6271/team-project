@@ -1,5 +1,7 @@
 package use_case.load;
 
+import entity.SavedFloor;
+
 public class LoadInteractor implements LoadInputBoundary {
     private final LoadDataAccessInterface dataAccess;
     private final LoadOutputBoundary presenter;
@@ -22,12 +24,17 @@ public class LoadInteractor implements LoadInputBoundary {
             return;
         }
 
+        // Continue on the floor the player was on when they saved. Older saves only know the
+        // deepest floor reached, so fall back to that.
+        SavedFloor floorState = dataAccess.getFloorState(username);
+        int floor = floorState != null ? floorState.getFloorNumber() : dataAccess.getDeepestFloor(username);
         presenter.prepareSuccessView(new LoadOutputData(
                 username,
-                dataAccess.getDeepestFloor(username),
+                floor,
                 dataAccess.getRaceName(username),
                 dataAccess.getClassName(username),
                 dataAccess.getHealth(username),
-                dataAccess.getInventory(username)));
+                dataAccess.getInventory(username),
+                floorState));
     }
 }

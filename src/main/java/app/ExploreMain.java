@@ -4,7 +4,9 @@ import data_access.InMemoryExploreDataAccessObject;
 import data_access.RandomDungeonGenerator;
 import interface_adapter.save.SaveController;
 import entity.Inventory;
+import entity.Dungeon;
 import entity.Item;
+import entity.SavedFloor;
 import entity.characters.PlayerCharacter;
 
 import javax.swing.JFrame;
@@ -30,7 +32,7 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1, Collections.emptyList()));
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1, Collections.emptyList(), null));
     }
 
     /** Opens the Explore program with the character created by the character creator (no saving). */
@@ -58,7 +60,7 @@ public class ExploreMain {
      */
     public static void startGame(String username, PlayerCharacter character, SaveController saveController,
                                  int floor) {
-        startGame(username, character, saveController, floor, Collections.emptyList());
+        startGame(username, character, saveController, floor, Collections.emptyList(), null);
     }
 
     /**
@@ -66,18 +68,20 @@ public class ExploreMain {
      * carrying the saved items.
      *
      * @param savedItems the items the player had when they saved
+     * @param savedFloor what had changed on that floor (items taken, monsters beaten, current room), or null
      */
     public static void startGame(String username, PlayerCharacter character, SaveController saveController,
-                                 int floor, List<Item> savedItems) {
+                                 int floor, List<Item> savedItems, SavedFloor savedFloor) {
         if (character == null) {
             throw new IllegalArgumentException("Player character required");
         }
         List<Item> items = new ArrayList<>(savedItems);
-        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController, floor, items));
+        SwingUtilities.invokeLater(
+                () -> showExplore(username, character, saveController, floor, items, savedFloor));
     }
 
     private static void showExplore(String username, PlayerCharacter character, SaveController saveController,
-                                    int floor, List<Item> savedItems) {
+                                    int floor, List<Item> savedItems, SavedFloor savedFloor) {
         // Put the saved items back in the pack (addItem stops at the capacity).
         Inventory inventory = new Inventory(INVENTORY_CAPACITY);
         for (Item item : savedItems) {
@@ -87,9 +91,20 @@ public class ExploreMain {
         // One generator builds the starting floor and every floor below it.
         // Floor 1 is the hand-made floor; deeper floors are random (see RandomDungeonGenerator).
         RandomDungeonGenerator floors = new RandomDungeonGenerator();
+        // The generator is seeded, and when you play from the start it builds floor 2, then 3, ...
+        // in that order. Building the floors above first means floor N comes out exactly as the
+        // player saw it, so the saved changes below line up with it.
+        for (int above = 2; above < floor; above++) {
+            floors.generateFloor(above);
+        }
+        Dungeon startFloor = floors.generateFloor(Math.max(1, floor));
+        if (savedFloor != null) {
+            // Remove items already picked up and monsters already beaten; go back to the saved room.
+            savedFloor.applyTo(startFloor);
+        }
         InMemoryExploreDataAccessObject dataAccess =
                 new InMemoryExploreDataAccessObject(
-                        floors.generateFloor(Math.max(1, floor)),
+                        startFloor,
                         inventory,
                         character);
 
@@ -107,7 +122,8 @@ public class ExploreMain {
                             + character.getCharacterClass().getName());
         }
 
-        // Save when the window closes (runs before the program exits), including the inventory.
+        // Save when the window closes (runs before the program exits), including the inventory
+        // and what has changed on this floor.
         if (username != null && saveController != null) {
             frame.addWindowListener(new WindowAdapter() {
                 @Override
@@ -119,7 +135,8 @@ public class ExploreMain {
                             player.getRace().getName(),
                             player.getCharacterClass().getName(),
                             player.getHealth(),
-                            dataAccess.getInventory().getItems());
+                            dataAccess.getInventory().getItems(),
+                            SavedFloor.of(dataAccess.getDungeon()));
                 }
             });
         }

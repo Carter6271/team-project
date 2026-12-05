@@ -1,6 +1,7 @@
 package interface_adapter.save;
 
 import entity.Item;
+import entity.SavedFloor;
 import use_case.save.SaveInputBoundary;
 import use_case.save.SaveInputData;
 
@@ -17,9 +18,10 @@ public class SaveController {
         interactor.execute(new SaveInputData(username, floor, raceName, className, health));
     }
 
-    /** Saves the game including the items the player is carrying. */
+    /** Saves the game including the items the player is carrying and the state of the current floor. */
     public void execute(String username, int floor, String raceName, String className, int health,
-                        List<Item> inventory) {
-        interactor.execute(new SaveInputData(username, floor, raceName, className, health, inventory));
+                        List<Item> inventory, SavedFloor floorState) {
+        interactor.execute(
+                new SaveInputData(username, floor, raceName, className, health, inventory, floorState));
     }
 }

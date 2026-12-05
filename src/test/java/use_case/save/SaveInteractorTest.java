@@ -33,7 +33,7 @@ class SaveInteractorTest {
 
         @Override
         public void saveGame(String username, int floor, String raceName, String className, int health,
-                             List<Item> inventory) {
+                             List<Item> inventory, entity.SavedFloor floorState) {
             inventories.put(username, inventory);
             floors.put(username, floor);
             races.put(username, raceName);

@@ -3,6 +3,7 @@ package data_access;
 import entity.Item;
 import entity.ItemType;
 import entity.LeaderboardEntry;
+import entity.SavedFloor;
 import use_case.leaderboard.LeaderboardDataAccessInterface;
 import use_case.load.LoadDataAccessInterface;
 import use_case.save.SaveDataAccessInterface;
@@ -23,22 +24,29 @@ import java.util.Map;
 
 /**
  * Stores each player's save in a CSV file, so saves survive closing the game.
- * One row per player: username, deepest floor, race, class, health, inventory.
+ * One row per player: username, deepest floor, race, class, health, inventory, floor state.
  *
  * <p>The inventory column lists the items separated by ";". Each item is
  * "name|description|TYPE|value|effectStat", with every part URL-encoded so commas,
  * ";" and "|" inside a name or description can't break the file. Files saved before
  * the inventory column existed are still read (those players get an empty inventory).
+ *
+ * <p>The floor state column is "floor/currentRoom/room;room;...", where each room is
+ * "name|1 or 0 (living monster)|item~item~...". It records what changed on the floor the
+ * player saved on, so picked-up items and beaten monsters don't come back.
  */
 public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         LeaderboardDataAccessInterface,
         LoadDataAccessInterface {
 
-    private static final String HEADER = "username,deepestFloor,race,class,health,inventory";
-    /** Header used before inventories were saved; still accepted when reading. */
+    private static final String HEADER = "username,deepestFloor,race,class,health,inventory,floorState";
+    /** Headers used by older versions; still accepted when reading. */
     private static final String OLD_HEADER = "username,deepestFloor,race,class,health";
+    private static final String INVENTORY_HEADER = "username,deepestFloor,race,class,health,inventory";
     private static final String ITEM_SEPARATOR = ";";
     private static final String FIELD_SEPARATOR = "|";
+    private static final String PART_SEPARATOR = "/";
+    private static final String NAME_SEPARATOR = "~";
 
     private final File csvFile;
 
@@ -48,6 +56,7 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
     private final Map<String, String> classNames = new HashMap<>();
     private final Map<String, Integer> healths = new HashMap<>();
     private final Map<String, List<Item>> inventories = new HashMap<>();
+    private final Map<String, SavedFloor> floorStates = new HashMap<>();
 
     /**
      * Opens the save file and loads any existing saves into memory.
@@ -64,7 +73,7 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
     private void readFile() {
         try (BufferedReader reader = new BufferedReader(new FileReader(csvFile))) {
             String header = reader.readLine();
-            if (!HEADER.equals(header) && !OLD_HEADER.equals(header)) {
+            if (!HEADER.equals(header) && !OLD_HEADER.equals(header) && !INVENTORY_HEADER.equals(header)) {
                 throw new RuntimeException("Unexpected header in " + csvFile + ": " + header);
             }
 
@@ -81,6 +90,10 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
                 classNames.put(username, columns[3]);
                 healths.put(username, Integer.parseInt(columns[4].trim()));
                 inventories.put(username, columns.length > 5 ? decodeItems(columns[5]) : new ArrayList<>());
+                SavedFloor floorState = columns.length > 6 ? decodeFloor(columns[6]) : null;
+                if (floorState != null) {
+                    floorStates.put(username, floorState);
+                }
             }
         } catch (IOException ex) {
             throw new RuntimeException(ex);
@@ -98,7 +111,8 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
                         + raceNames.get(username) + ","
                         + classNames.get(username) + ","
                         + healths.get(username) + ","
-                        + encodeItems(inventories.getOrDefault(username, new ArrayList<>())));
+                        + encodeItems(inventories.getOrDefault(username, new ArrayList<>())) + ","
+                        + encodeFloor(floorStates.get(username)));
                 writer.newLine();
             }
         } catch (IOException ex) {
@@ -122,8 +136,13 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
 
     @Override
     public void saveGame(String username, int floor, String raceName, String className, int health,
-                         List<Item> inventory) {
+                         List<Item> inventory, SavedFloor floorState) {
         deepestFloors.put(username, floor);
+        if (floorState == null) {
+            floorStates.remove(username);
+        } else {
+            floorStates.put(username, floorState);
+        }
         raceNames.put(username, raceName);
         classNames.put(username, className);
         healths.put(username, health);
@@ -153,7 +172,53 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         return new ArrayList<>(inventories.getOrDefault(username, new ArrayList<>()));
     }
 
-    // ----- turning items into text and back -----
+    @Override
+    public SavedFloor getFloorState(String username) {
+        return floorStates.get(username);
+    }
+
+    // ----- turning items and floors into text and back -----
+
+    /** Floor state -> "2/3/Stair+Landing|0|;Old+Kitchen|0|Potion+of+Healing;...". Null -> "". */
+    static String encodeFloor(SavedFloor floor) {
+        if (floor == null) {
+            return "";
+        }
+        List<String> rooms = new ArrayList<>();
+        for (SavedFloor.SavedRoom room : floor.getRooms()) {
+            List<String> names = new ArrayList<>();
+            for (String name : room.getItemNames()) {
+                names.add(encode(name));
+            }
+            rooms.add(encode(room.getName()) + FIELD_SEPARATOR
+                    + (room.isMonsterPresent() ? "1" : "0") + FIELD_SEPARATOR
+                    + String.join(NAME_SEPARATOR, names));
+        }
+        return floor.getFloorNumber() + PART_SEPARATOR + floor.getCurrentRoomIndex() + PART_SEPARATOR
+                + String.join(ITEM_SEPARATOR, rooms);
+    }
+
+    /** The reverse of encodeFloor. An empty column means no saved floor (returns null). */
+    static SavedFloor decodeFloor(String column) {
+        if (column.isEmpty()) {
+            return null;
+        }
+        String[] parts = column.split(PART_SEPARATOR, -1);
+        List<SavedFloor.SavedRoom> rooms = new ArrayList<>();
+        if (!parts[2].isEmpty()) {
+            for (String room : parts[2].split(ITEM_SEPARATOR)) {
+                String[] fields = room.split("\\" + FIELD_SEPARATOR, -1);
+                List<String> names = new ArrayList<>();
+                if (!fields[2].isEmpty()) {
+                    for (String name : fields[2].split(NAME_SEPARATOR)) {
+                        names.add(decode(name));
+                    }
+                }
+                rooms.add(new SavedFloor.SavedRoom(decode(fields[0]), "1".equals(fields[1]), names));
+            }
+        }
+        return new SavedFloor(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), rooms);
+    }
 
     static String encodeItems(List<Item> items) {
         List<String> parts = new ArrayList<>();

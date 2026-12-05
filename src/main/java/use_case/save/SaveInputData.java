@@ -1,6 +1,7 @@
 package use_case.save;
 
 import entity.Item;
+import entity.SavedFloor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,6 +14,7 @@ public class SaveInputData {
     private final String className;
     private final int health;
     private final List<Item> inventory;
+    private final SavedFloor floorState;
 
     /** A save with an empty inventory. */
     public SaveInputData(String username, int floor, String raceName, String className, int health) {
@@ -24,6 +26,16 @@ public class SaveInputData {
      */
     public SaveInputData(String username, int floor, String raceName, String className, int health,
                          List<Item> inventory) {
+        this(username, floor, raceName, className, health, inventory, null);
+    }
+
+    /**
+     * @param floorState what changed on the current floor (items taken, monsters beaten, current room);
+     *                   may be null
+     */
+    public SaveInputData(String username, int floor, String raceName, String className, int health,
+                         List<Item> inventory, SavedFloor floorState) {
+        this.floorState = floorState;
         this.username = username;
         this.floor = floor;
         this.raceName = raceName;
@@ -54,5 +66,10 @@ public class SaveInputData {
 
     public List<Item> getInventory() {
         return Collections.unmodifiableList(inventory);
+    }
+
+    /** @return the current floor's state, or null if none was given */
+    public SavedFloor getFloorState() {
+        return floorState;
     }
 }

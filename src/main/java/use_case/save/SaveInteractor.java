@@ -30,7 +30,7 @@ public class SaveInteractor implements SaveInputBoundary {
         }
 
         dataAccess.saveGame(username, deepest, raceName, className, inputData.getHealth(),
-                inputData.getInventory());
+                inputData.getInventory(), inputData.getFloorState());
         presenter.prepareSuccessView(new SaveOutputData(username, deepest));
     }
 }

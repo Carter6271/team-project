@@ -2,6 +2,7 @@ package data_access;
 
 import entity.Item;
 import entity.ItemType;
+import entity.SavedFloor;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -32,7 +33,7 @@ class FileSaveDataAccessObjectTest {
                         ItemType.POTION, 3, "Strength"),
                 new Item("Potion of Healing", "Use in combat to restore 8 HP.", ItemType.POTION, 8));
 
-        new FileSaveDataAccessObject(file.getPath()).saveGame("emily", 2, "Dwarf", "Fighter", 36, items);
+        new FileSaveDataAccessObject(file.getPath()).saveGame("emily", 2, "Dwarf", "Fighter", 36, items, null);
         // A new object reads the file from disk, like the next time the game starts.
         List<Item> loaded = new FileSaveDataAccessObject(file.getPath()).getInventory("emily");
 
@@ -51,7 +52,7 @@ class FileSaveDataAccessObjectTest {
     void emptyInventoryLoadsAsEmpty() throws IOException {
         File file = tempFile();
         new FileSaveDataAccessObject(file.getPath())
-                .saveGame("val", 4, "Elf", "Wizard", 12, Collections.emptyList());
+                .saveGame("val", 4, "Elf", "Wizard", 12, Collections.emptyList(), null);
 
         FileSaveDataAccessObject reopened = new FileSaveDataAccessObject(file.getPath());
         assertTrue(reopened.getInventory("val").isEmpty());
@@ -68,5 +69,26 @@ class FileSaveDataAccessObjectTest {
         FileSaveDataAccessObject dao = new FileSaveDataAccessObject(file.getPath());
         assertEquals(9, dao.getDeepestFloor("carter"));
         assertTrue(dao.getInventory("carter").isEmpty());
+    }
+
+    @Test
+    void floorStateIsStillThereAfterReopeningTheFile() throws IOException {
+        File file = tempFile();
+        SavedFloor floor = new SavedFloor(2, 1, Arrays.asList(
+                new SavedFloor.SavedRoom("Stair Landing", false, Collections.emptyList()),
+                new SavedFloor.SavedRoom("Old Kitchen", true, Arrays.asList("Potion of Healing", "Odd; name|x"))));
+
+        new FileSaveDataAccessObject(file.getPath())
+                .saveGame("emily", 5, "Dwarf", "Fighter", 36, Collections.emptyList(), floor);
+        SavedFloor loaded = new FileSaveDataAccessObject(file.getPath()).getFloorState("emily");
+
+        assertEquals(2, loaded.getFloorNumber());
+        assertEquals(1, loaded.getCurrentRoomIndex());
+        assertEquals(2, loaded.getRooms().size());
+        assertTrue(loaded.getRooms().get(0).getItemNames().isEmpty());
+        assertFalse(loaded.getRooms().get(0).isMonsterPresent());
+        assertEquals("Old Kitchen", loaded.getRooms().get(1).getName());
+        assertTrue(loaded.getRooms().get(1).isMonsterPresent());
+        assertEquals(Arrays.asList("Potion of Healing", "Odd; name|x"), loaded.getRooms().get(1).getItemNames());
     }
 }

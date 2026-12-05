@@ -1,6 +1,7 @@
 package use_case.load;
 
 import entity.Item;
+import entity.SavedFloor;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -53,6 +54,13 @@ class LoadInteractorTest {
         @Override
         public List<Item> getInventory(String username) {
             return new ArrayList<>();
+        }
+
+        final Map<String, SavedFloor> floorStates = new HashMap<>();
+
+        @Override
+        public SavedFloor getFloorState(String username) {
+            return floorStates.get(username);
         }
     }
 
@@ -110,5 +118,19 @@ class LoadInteractorTest {
 
         assertNotNull(presenter.errorMessage);
         assertNull(presenter.successData);
+    }
+
+    @Test
+    void resumesOnTheSavedFloorNotTheDeepest() {
+        InMemoryLoadDataAccess dataAccess = new InMemoryLoadDataAccess();
+        dataAccess.put("darius", 5, "Elf", "Wizard", 20);
+        SavedFloor floorTwo = new SavedFloor(2, 0, new ArrayList<>());
+        dataAccess.floorStates.put("darius", floorTwo);
+        RecordingPresenter presenter = new RecordingPresenter();
+
+        new LoadInteractor(dataAccess, presenter).execute(new LoadInputData("darius"));
+
+        assertEquals(2, presenter.successData.getFloor());
+        assertSame(floorTwo, presenter.successData.getFloorState());
     }
 }
