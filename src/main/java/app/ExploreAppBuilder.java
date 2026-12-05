@@ -36,6 +36,7 @@ import view.ViewManager;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import java.awt.CardLayout;
+import java.awt.event.WindowEvent;
 
 /**
  * Wires up the Explore use case (Use Case 2). Copy the addExploreView() and
@@ -165,6 +166,10 @@ public class ExploreAppBuilder {
         // Closing the window ends the program.
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(cardPanel);
+
+        // "Exit game" closes the window the same way the window's X button does, so the
+        // autosave in ExploreMain runs, then the program ends (EXIT_ON_CLOSE).
+        exploreView.setExitAction(() -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING)));
 
         // Show the starting room (this also makes the Explore screen the visible card).
         moveController.showCurrentRoom();

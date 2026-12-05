@@ -3,8 +3,13 @@ package entity;
 /**
  * A magical item lying in a room or carried in an inventory.
  *
- * <p>The value is the item's power: for example the damage bonus of a weapon,
- * the armor class bonus of armor, or the hit points restored by a potion.</p>
+ * <p>What the value means depends on the type:</p>
+ * <ul>
+ *   <li>WEAPON: added to the character's attacking stat while carried.</li>
+ *   <li>ARMOR: added to the character's Armor Class while carried.</li>
+ *   <li>POTION: used up in combat. If effectStat is null it restores that many HP;
+ *       otherwise it adds that much to the named stat (e.g. "Strength") for the fight.</li>
+ * </ul>
  *
  * <p>Items are immutable (all fields are final): once created, an item never
  * changes. Only its location (room or inventory) changes.</p>
@@ -16,8 +21,10 @@ public class Item {
     private final String description;
     /** Weapon, armor or potion. */
     private final ItemType type;
-    /** How powerful the item is. */
+    /** How powerful the item is (see the class comment for what it means per type). */
     private final int value;
+    /** For stat potions, the stat they boost (e.g. "Strength"); null for everything else. */
+    private final String effectStat;
 
     /**
      * Creates an item.
@@ -28,10 +35,42 @@ public class Item {
      * @param value       the item's power
      */
     public Item(String name, String description, ItemType type, int value) {
+        this(name, description, type, value, null);
+    }
+
+    /**
+     * Creates an item that may boost a stat (used for stat potions).
+     *
+     * @param name        the item's name
+     * @param description what the item does
+     * @param type        weapon, armor or potion
+     * @param value       the item's power
+     * @param effectStat  the stat a potion boosts, e.g. "Strength", or null
+     */
+    public Item(String name, String description, ItemType type, int value, String effectStat) {
         this.name = name;
         this.description = description;
         this.type = type;
         this.value = value;
+        this.effectStat = effectStat;
+    }
+
+    /**
+     * For stat potions, which stat they boost.
+     *
+     * @return e.g. "Strength", or null for healing potions, weapons and armor
+     */
+    public String getEffectStat() {
+        return effectStat;
+    }
+
+    /**
+     * Checks whether this is a potion that restores HP.
+     *
+     * @return true for potions with no stat to boost
+     */
+    public boolean isHealingPotion() {
+        return type == ItemType.POTION && effectStat == null;
     }
 
     /** @return the item's name */

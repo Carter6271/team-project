@@ -250,11 +250,21 @@ public class RandomDungeonGenerator implements FloorGenerator {
     }
 
     /**
-     * Picks a random weapon, armor or potion, from the API if possible.
+     * Picks a random weapon, armor or potion (from the API if possible) and gives it a
+     * random effect and a short description (see ItemFactory).
      *
      * @return an item; never null
      */
     private Item randomItem() {
+        return ItemFactory.withRandomEffect(pickItem(), random);
+    }
+
+    /**
+     * Picks a random weapon, armor or potion, from the API if possible.
+     *
+     * @return an item; never null
+     */
+    private Item pickItem() {
         String category = ITEM_CATEGORIES[random.nextInt(ITEM_CATEGORIES.length)];
         List<String> choices = items.listItems(category);
         if (!choices.isEmpty()) {
