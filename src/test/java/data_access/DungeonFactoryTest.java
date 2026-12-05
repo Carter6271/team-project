@@ -71,7 +71,9 @@ class DungeonFactoryTest {
                 (category, index) -> "potion-of-healing-common".equals(index) ? apiPotion : null,
                 monsterSource(apiGoblin));
 
-        assertEquals("API Potion", dungeon.getCurrentRoom().getItems().get(0).getName());
+        Item potion = dungeon.getCurrentRoom().getItems().get(0);
+        assertEquals(ItemType.POTION, potion.getType());
+        assertEquals("Healing potion", potion.getName());
         assertEquals("API Goblin", room(dungeon, "Goblin Den").getMonster().getName());
     }
 
@@ -98,7 +100,8 @@ class DungeonFactoryTest {
             totalItems += room.getItems().size();
         }
         assertEquals(6, totalItems);
-        assertNotNull(dungeon.getCurrentRoom().findItem("Potion of Healing"));
+        assertTrue(dungeon.getCurrentRoom().getItems().stream()
+                .anyMatch(item -> item.getType() == ItemType.POTION));
 
         Monster goblin = room(dungeon, "Goblin Den").getMonster();
         assertEquals("Goblin", goblin.getName());

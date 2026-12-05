@@ -24,25 +24,50 @@ class ItemFactoryTest {
 
     @Test
     void weaponGivesSmallAttackBonus() {
+        boolean sawAttackBonus = false;
+        boolean sawDamageBonus = false;
         for (int seed = 0; seed < 100; seed++) {
             Item item = ItemFactory.withRandomEffect(SWORD, new Random(seed));
             assertEquals("Longsword", item.getName());
             assertEquals(ItemType.WEAPON, item.getType());
-            assertTrue(item.getValue() >= 1 && item.getValue() <= 3, "bonus " + item.getValue());
-            assertEquals("+" + item.getValue() + " attack while you carry it.", item.getDescription());
+            assertTrue(Math.abs(item.getValue()) >= 1 && Math.abs(item.getValue()) <= 3,
+                    "bonus " + item.getValue());
+            if (item.getValue() > 0) {
+                sawAttackBonus = true;
+                assertEquals("+" + item.getValue() + " to attack rolls while you carry it.",
+                        item.getDescription());
+            } else {
+                sawDamageBonus = true;
+                assertEquals("+" + Math.abs(item.getValue()) + " to damage while you carry it.",
+                        item.getDescription());
+            }
             assertNull(item.getEffectStat());
         }
+        assertTrue(sawAttackBonus);
+        assertTrue(sawDamageBonus);
     }
 
     @Test
     void armorGivesSmallArmorClassBonus() {
+        boolean sawArmorClassBonus = false;
+        boolean sawDamageReduction = false;
         for (int seed = 0; seed < 100; seed++) {
             Item item = ItemFactory.withRandomEffect(MAIL, new Random(seed));
             assertEquals(ItemType.ARMOR, item.getType());
-            assertTrue(item.getValue() >= 1 && item.getValue() <= 3);
-            assertEquals("+" + item.getValue() + " Armor Class while you carry it.", item.getDescription());
+            assertTrue(Math.abs(item.getValue()) >= 1 && Math.abs(item.getValue()) <= 3);
+            if (item.getValue() > 0) {
+                sawArmorClassBonus = true;
+                assertEquals("+" + item.getValue() + " to Armor Class while you carry it.",
+                        item.getDescription());
+            } else {
+                sawDamageReduction = true;
+                assertEquals("-" + Math.abs(item.getValue()) + " to damage taken while you carry it.",
+                        item.getDescription());
+            }
             assertNull(item.getEffectStat());
         }
+        assertTrue(sawArmorClassBonus);
+        assertTrue(sawDamageReduction);
     }
 
     @Test
@@ -57,13 +82,15 @@ class ItemFactoryTest {
             assertEquals(ItemType.POTION, item.getType());
             if (item.isHealingPotion()) {
                 sawHeal = true;
-                assertTrue(item.getValue() >= 5 && item.getValue() <= 10, "heal " + item.getValue());
+                assertTrue(item.getValue() >= 4 && item.getValue() <= 10, "heal " + item.getValue());
+                assertEquals("Healing potion", item.getName());
                 assertEquals("Use in combat to restore " + item.getValue() + " HP.", item.getDescription());
             }
             else {
                 sawBoost = true;
                 assertTrue(item.getValue() >= 1 && item.getValue() <= 3);
                 assertTrue(Arrays.asList(ItemFactory.BOOSTABLE_STATS).contains(item.getEffectStat()));
+                assertEquals(expectedPotionName(item.getEffectStat()), item.getName());
                 assertEquals("Use in combat for +" + item.getValue() + " " + item.getEffectStat()
                         + " until the fight ends.", item.getDescription());
             }
@@ -77,5 +104,17 @@ class ItemFactoryTest {
         Item first = ItemFactory.withRandomEffect(POTION, new Random(42));
         Item second = ItemFactory.withRandomEffect(POTION, new Random(42));
         assertEquals(first.getDescription(), second.getDescription());
+    }
+
+    private static String expectedPotionName(String stat) {
+        switch (stat) {
+            case "Strength": return "Potion of Stone Giant Strength";
+            case "Dexterity": return "Oil of Accuracy";
+            case "Constitution": return "Potion of Resistance";
+            case "Wisdom": return "Potion of Clairvoyance";
+            case "Intelligence": return "Potion of Mind Boost";
+            case "Charisma": return "Potion of Animal Friendship";
+            default: throw new AssertionError("Unexpected stat: " + stat);
+        }
     }
 }
