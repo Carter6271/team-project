@@ -204,9 +204,8 @@ n/a
 | Darius | Use Case 4 |
 ---
 ## Entities
-### Entity 1
-### Entity 2
-Direction 
+
+**Direction** 
 
 • Values: NORTH, SOUTH, EAST, WEST
 
@@ -234,8 +233,8 @@ Direction
 
 • Methods: getExit(direction), removeItem(Item), monsterPresent()
 
-**Monster
-**
+**Monster**
+
 • Instance variables: name, description, currentHealth, maxHealth, loot
 
 • Methods: takeDamage(int), isAlive(), attack(Character)
@@ -272,7 +271,6 @@ getRace(), getCharacterClass(), totalStats()
 
 • Methods: startCombat(), executeTurn(), update(), endCombat
 
-(Add additional entities as needed.)
 ---
 ## API Usage
 
@@ -289,6 +287,8 @@ getRace(), getCharacterClass(), totalStats()
 ---
 ## Design Diagrams
 ### UML Class Diagram
+<img width="4930" height="8000" alt="image" src="https://github.com/user-attachments/assets/55748696-5cd8-4870-9d8f-8f844130a58c" />
+
 ### Sequence Diagrams
 
 Use case 1:
@@ -306,7 +306,6 @@ Use case 4:
 [Instructions for running the program.]
 ---
 ## Notes
-[Any additional project information.]
 Dungeon map so far:
 <img width="1198" height="1162" alt="image" src="https://github.com/user-attachments/assets/9679d0ba-b4d5-40f9-b702-9608971dd585" />
 
