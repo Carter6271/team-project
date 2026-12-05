@@ -86,7 +86,7 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
     private void resolveMonsterAttack(CombatEncounter combat, StringBuilder message) {
         PlayerCharacter character = combat.getCharacter();
         Monster monster = combat.getMonster();
-        int attackRoll = diceRoller.roll(20) + (monster.getAttackingStat() - 10);
+        int attackRoll = diceRoller.roll(20) + ((monster.getAttackingStat() - 10) / 3);
 
         message.append("\n").append(monster.getName()).append(" attacks!");
         if (attackRoll >= character.getArmorClass()) {
