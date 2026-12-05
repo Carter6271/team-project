@@ -13,20 +13,31 @@ import javax.swing.Timer;
 
 public class CombatPresenter implements StartCombatOutputBoundary, CombatActionOutputBoundary {
     private static final int VICTORY_ACKNOWLEDGEMENT_DELAY_MS = 2800;
+    private static final int DEFEAT_ACKNOWLEDGEMENT_DELAY_MS = 3200;
 
     private final CombatViewModel viewModel;
     private final ExploreViewModel exploreViewModel;
     private final ViewManagerModel viewManagerModel;
     private final ExploreDataAccessInterface exploreDataAccess;
+    private final Runnable defeatHandler;
 
     public CombatPresenter(CombatViewModel viewModel,
                            ExploreViewModel exploreViewModel,
                            ViewManagerModel viewManagerModel,
                            ExploreDataAccessInterface exploreDataAccess) {
+        this(viewModel, exploreViewModel, viewManagerModel, exploreDataAccess, () -> { });
+    }
+
+    public CombatPresenter(CombatViewModel viewModel,
+                           ExploreViewModel exploreViewModel,
+                           ViewManagerModel viewManagerModel,
+                           ExploreDataAccessInterface exploreDataAccess,
+                           Runnable defeatHandler) {
         this.viewModel = viewModel;
         this.exploreViewModel = exploreViewModel;
         this.viewManagerModel = viewManagerModel;
         this.exploreDataAccess = exploreDataAccess;
+        this.defeatHandler = defeatHandler;
     }
 
     @Override
@@ -70,7 +81,19 @@ public class CombatPresenter implements StartCombatOutputBoundary, CombatActionO
 
         if (outputData.isCombatFinished() && outputData.isCharacterWon()) {
             clearCurrentRoomMonster(outputData.getMonsterName());
+        } else if (outputData.isCombatFinished() && !outputData.isCharacterWon()) {
+            showDefeatMessage(state);
         }
+    }
+
+    private void showDefeatMessage(CombatState state) {
+        state.setMessage(state.getMessage()
+                + "\nYou lost!. Try again with a new character! Returning to login...");
+        viewModel.setState(state);
+
+        Timer returnTimer = new Timer(DEFEAT_ACKNOWLEDGEMENT_DELAY_MS, event -> defeatHandler.run());
+        returnTimer.setRepeats(false);
+        returnTimer.start();
     }
 
     private void clearCurrentRoomMonster(String monsterName) {
