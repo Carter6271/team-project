@@ -47,6 +47,9 @@ public class PlayerCharacter {
         }
         health = max(0, health - (damage + damageReduction));
     }
+    public void heal(int heal){
+        health = health + heal;
+    }
 
     public boolean isAlive() {
         return health > 0;

@@ -59,6 +59,7 @@ public class CombatPresenter implements StartCombatOutputBoundary, CombatActionO
     }
     @Override
     public void prepareSuccessView(CombatActionOutputData outputData) {
+        refreshInventoryState();
         CombatState state = new CombatState();
 
         String previousMessage = viewModel.getState().getMessage();
@@ -84,6 +85,17 @@ public class CombatPresenter implements StartCombatOutputBoundary, CombatActionO
         } else if (outputData.isCombatFinished() && !outputData.isCharacterWon()) {
             showDefeatMessage(state);
         }
+    }
+
+    private void refreshInventoryState() {
+        ExploreState state = exploreViewModel.getState();
+        java.util.List<String> itemNames = new java.util.ArrayList<>();
+        for (var item : exploreDataAccess.getInventory().getItems()) {
+            itemNames.add(item.getName());
+        }
+        state.setInventoryItemNames(itemNames);
+        state.setInventoryCapacity(exploreDataAccess.getInventory().getMaxCapacity());
+        exploreViewModel.notifyStateChanged();
     }
 
     private void showDefeatMessage(CombatState state) {

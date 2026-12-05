@@ -59,6 +59,20 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
                 presenter.prepareSuccessView(outputData);
                 break;
             case USE_ITEM:
+                Item item = character.getInventory().findItem(inputData.getItemName());
+                if (item == null || !item.isHealingPotion()) {
+                    // Invalid item uses have no effect and do not use the player's turn.
+                    break;
+                }
+
+                character.heal(item.getValue());
+                character.getInventory().removeItem(item);
+                combat.setPlayerTurn(false);
+                message.append("\nYou used ").append(item.getName()).append(" and restored ")
+                        .append(item.getValue()).append(" HP.");
+                presenter.prepareSuccessView(new CombatActionOutputData(monster.getName(),
+                        character.getHealth(), monster.getCurrentHealth(), message.toString(),
+                        combat.isPlayerTurn(), combat.isDone(), combat.isDone() && character.isAlive()));
                 break;
         }
     }
@@ -114,7 +128,12 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
         }
         combat.checkStatus();
     }
-
+    //Helper classes:
+    /**
+     *
+     * @param character The player character
+     * @return name of stat character uses for attack
+     */
     @NotNull
     private static String getAttackingStatName(PlayerCharacter character) {
         String attackingStatName;
@@ -133,6 +152,13 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
         }
         return attackingStatName;
     }
+
+    /**
+     *
+     * @param characterClass The class of the character
+     * @param diceRoller     diceroller object
+     * @return damage calculation for specific class
+     */
     private static int getDamageDice(String characterClass, DiceRoller diceRoller) {
         int damageRoll;
         switch (characterClass) {

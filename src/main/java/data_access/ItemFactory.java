@@ -25,9 +25,9 @@ public final class ItemFactory {
     /** Largest weapon, armor or stat bonus. */
     static final int MAX_BONUS = 3;
     /** Smallest amount a healing potion restores. */
-    static final int MIN_HEAL = 5;
+    static final int MIN_HEAL = 2;
     /** Largest amount a healing potion restores. */
-    static final int MAX_HEAL = 10;
+    static final int MAX_HEAL = 8;
 
     /** The stats a potion can boost (same names as the Stats entity). */
     static final String[] BOOSTABLE_STATS = {
@@ -73,14 +73,35 @@ public final class ItemFactory {
             }
             default: {
                 if (random.nextBoolean()) {
-                    int heal = between(random, MIN_HEAL, MAX_HEAL);
-                    return new Item(name, "Use in combat to restore " + heal + " HP.", ItemType.POTION, heal);
+                    int heal = between(random, MIN_HEAL, MAX_HEAL) + 2;
+                    return new Item("Healing potion", "Use in combat to restore " + heal + " HP.",
+                            ItemType.POTION, heal);
                 }
                 String stat = BOOSTABLE_STATS[random.nextInt(BOOSTABLE_STATS.length)];
                 int bonus = between(random, MIN_BONUS, MAX_BONUS);
-                return new Item(name, "Use in combat for +" + bonus + " " + stat + " until the fight ends.",
+                return new Item(potionNameForStat(stat),
+                        "Use in combat for +" + bonus + " " + stat + " until the fight ends.",
                         ItemType.POTION, bonus, stat);
             }
+        }
+    }
+
+    private static String potionNameForStat(String stat) {
+        switch (stat) {
+            case "Strength":
+                return "Potion of Stone Giant Strength";
+            case "Dexterity":
+                return "Oil of Accuracy";
+            case "Constitution":
+                return "Potion of Resistance";
+            case "Wisdom":
+                return "Potion of Clairvoyance";
+            case "Intelligence":
+                return "Potion of Mind Boost";
+            case "Charisma":
+                return "Potion of Animal Friendship";
+            default:
+                throw new IllegalArgumentException("Unknown potion effect stat: " + stat);
         }
     }
 
