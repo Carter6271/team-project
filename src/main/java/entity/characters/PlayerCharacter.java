@@ -1,5 +1,9 @@
 package entity.characters;
 
+import entity.Inventory;
+import entity.Item;
+import entity.ItemType;
+
 import static java.lang.Math.max;
 
 /**
@@ -7,12 +11,15 @@ import static java.lang.Math.max;
  * race, character class, and stats.
  */
 public class PlayerCharacter {
+    private static final int DEFAULT_INVENTORY_CAPACITY = 10;
+
     private int health;
     private int maxHealth;
     private int armorClass;
     private final Race race;
     private final CharacterClass characterClass;
     private final Stats stats;
+    private Inventory inventory = new Inventory(DEFAULT_INVENTORY_CAPACITY);
 
     /**
      * Creates a player character.
@@ -70,10 +77,39 @@ public class PlayerCharacter {
         return stats;
     }
 
+    /** Returns the inventory. */
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    /** Attaches this character to the inventory used by the current game session. */
+    public void setInventory(Inventory inventory) {
+        if (inventory == null) {
+            throw new IllegalArgumentException("Inventory required");
+        }
+        this.inventory = inventory;
+    }
+
     /**
      * Returns the stat used to attack for the player character.
      */
     public int getAttackingStat() {
+        int highestStat = max(
+                max(max(stats.getStrength(), stats.getDexterity()),
+                        max(stats.getConstitution(), stats.getIntelligence())),
+                max(stats.getWisdom(), stats.getCharisma()));
+        int weaponBonus = 0;
+        for (Item item : inventory.getItems()) {
+            if (item.getType() == ItemType.WEAPON && item.getValue() > 0) {
+                weaponBonus += item.getValue();
+            }
+        }
+        return highestStat + weaponBonus;
+    }
+    /**
+     * Returns character's highest stat, without bonuses
+    */
+    public int getHighestStat() {
         return max(
                 max(max(stats.getStrength(), stats.getDexterity()),
                         max(stats.getConstitution(), stats.getIntelligence())),

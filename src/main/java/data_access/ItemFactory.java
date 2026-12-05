@@ -5,6 +5,8 @@ import entity.ItemType;
 
 import java.util.Random;
 
+import static java.lang.Math.max;
+
 /**
  * Gives items their game effect: a small random bonus and a short description.
  *
@@ -39,6 +41,7 @@ public final class ItemFactory {
     /**
      * Makes a copy of an item with a random effect and a short description.
      * The name and type are kept; the old description and value are replaced.
+     * Negative returned bonus value denotes alternate item effect
      *
      * @param base   an item from the API or a fallback; only its name and type are used
      * @param random source of random numbers (seeded in tests and demos)
@@ -49,11 +52,24 @@ public final class ItemFactory {
         switch (base.getType()) {
             case WEAPON: {
                 int bonus = between(random, MIN_BONUS, MAX_BONUS);
-                return new Item(name, "+" + bonus + " attack while you carry it.", ItemType.WEAPON, bonus);
+                if (random.nextBoolean()) {
+                    bonus = max(1, bonus - 1);
+                    return new Item(name,
+                            "+" + bonus + " to attack rolls while you carry it.",
+                            ItemType.WEAPON, bonus);
+                } else {
+                    return new Item(name, "+" + bonus + " to damage while you carry it.", ItemType.WEAPON, -1 * bonus);
+                }
             }
             case ARMOR: {
                 int bonus = between(random, MIN_BONUS, MAX_BONUS);
-                return new Item(name, "+" + bonus + " Armor Class while you carry it.", ItemType.ARMOR, bonus);
+                if (random.nextBoolean()){
+                    bonus = max(1, bonus - 1);
+                    return new Item(name, "+" + bonus + " to Armor Class while you carry it.", ItemType.ARMOR, bonus);
+                } else {
+                    return new Item(name,
+                            "-" + bonus + " to damage taken while you carry it.", ItemType.ARMOR, -1 * bonus);
+                }
             }
             default: {
                 if (random.nextBoolean()) {

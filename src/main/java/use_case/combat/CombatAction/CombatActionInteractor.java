@@ -2,6 +2,8 @@ package use_case.combat.CombatAction;
 
 import entity.CombatEncounter;
 import entity.DiceRoller;
+import entity.Item;
+import entity.ItemType;
 import entity.characters.Monster;
 import entity.characters.PlayerCharacter;
 import org.jetbrains.annotations.NotNull;
@@ -64,14 +66,19 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
     private void resolvePlayerAttack(PlayerCharacter character, Monster monster,
                                      StringBuilder message) {
         int attackingStat = character.getAttackingStat();
-        String statName = getAttackingStatName(character, attackingStat);
+        String statName = getAttackingStatName(character);
         int attackRoll = diceRoller.roll(20) + (attackingStat - 10);
 
         message.append("\nYou attack using your ").append(statName).append(".");
         if (attackRoll >= monster.getArmorClass()) {
             String playerClass = character.getCharacterClass().getName();
-
-            int damage = getDamageDice(playerClass, diceRoller);
+            int damageBoost = 0;
+            for (Item item : character.getInventory().getItems()) {
+                if (item.getType() == ItemType.WEAPON && item.getValue() < 0) {
+                    damageBoost += Math.abs(item.getValue());
+                }
+            }
+            int damage = getDamageDice(playerClass, diceRoller) + damageBoost;
 
             monster.takeDamage(damage);
             message.append("\nYou rolled ").append(attackRoll).append(" and hit!")
@@ -103,17 +110,17 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
     }
 
     @NotNull
-    private static String getAttackingStatName(PlayerCharacter character, int characterAttackingStat) {
+    private static String getAttackingStatName(PlayerCharacter character) {
         String attackingStatName;
-        if (character.getStats().getStrength() == characterAttackingStat) {
+        if (character.getStats().getStrength() == character.getHighestStat()) {
             attackingStatName = "strength";
-        } else if (character.getStats().getDexterity() == characterAttackingStat) {
+        } else if (character.getStats().getDexterity() == character.getHighestStat()) {
             attackingStatName = "dexterity";
-        } else if (character.getStats().getConstitution() == characterAttackingStat) {
+        } else if (character.getStats().getConstitution() == character.getHighestStat()) {
             attackingStatName = "constitution";
-        } else if (character.getStats().getIntelligence() == characterAttackingStat) {
+        } else if (character.getStats().getIntelligence() == character.getHighestStat()) {
             attackingStatName = "intelligence";
-        } else if (character.getStats().getWisdom() == characterAttackingStat) {
+        } else if (character.getStats().getWisdom() == character.getHighestStat()) {
             attackingStatName = "wisdom";
         } else {
             attackingStatName = "charisma";

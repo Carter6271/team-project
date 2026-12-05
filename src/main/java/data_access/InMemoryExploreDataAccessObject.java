@@ -42,6 +42,9 @@ public class InMemoryExploreDataAccessObject implements ExploreDataAccessInterfa
         this.dungeon = dungeon;
         this.inventory = inventory;
         this.playerCharacter = playerCharacter;
+        if (playerCharacter != null) {
+            playerCharacter.setInventory(inventory);
+        }
     }
 
     /** @return the current floor */
