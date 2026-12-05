@@ -60,16 +60,23 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
                 break;
             case USE_ITEM:
                 Item item = character.getInventory().findItem(inputData.getItemName());
-                if (item == null || !item.isHealingPotion()) {
+                if (item == null || item.getType() != ItemType.POTION) {
                     // Invalid item uses have no effect and do not use the player's turn.
                     break;
                 }
 
-                character.heal(item.getValue());
+                if (item.isHealingPotion()) {
+                    character.heal(item.getValue());
+                    message.append("\nYou used ").append(item.getName()).append(" and restored ")
+                            .append(item.getValue()).append(" HP.");
+                } else {
+                    character.addCombatStatBonus(item.getEffectStat(), item.getValue());
+                    message.append("\nYou used ").append(item.getName()).append(" and gained +")
+                            .append(item.getValue()).append(" ").append(item.getEffectStat())
+                            .append(" until combat ends.");
+                }
                 character.getInventory().removeItem(item);
                 combat.setPlayerTurn(false);
-                message.append("\nYou used ").append(item.getName()).append(" and restored ")
-                        .append(item.getValue()).append(" HP.");
                 presenter.prepareSuccessView(new CombatActionOutputData(monster.getName(),
                         character.getHealth(), monster.getCurrentHealth(), message.toString(),
                         combat.isPlayerTurn(), combat.isDone(), combat.isDone() && character.isAlive()));
@@ -137,15 +144,15 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
     @NotNull
     private static String getAttackingStatName(PlayerCharacter character) {
         String attackingStatName;
-        if (character.getStats().getStrength() == character.getHighestStat()) {
+        if (character.getStatValue("Strength") == character.getHighestStat()) {
             attackingStatName = "strength";
-        } else if (character.getStats().getDexterity() == character.getHighestStat()) {
+        } else if (character.getStatValue("Dexterity") == character.getHighestStat()) {
             attackingStatName = "dexterity";
-        } else if (character.getStats().getConstitution() == character.getHighestStat()) {
+        } else if (character.getStatValue("Constitution") == character.getHighestStat()) {
             attackingStatName = "constitution";
-        } else if (character.getStats().getIntelligence() == character.getHighestStat()) {
+        } else if (character.getStatValue("Intelligence") == character.getHighestStat()) {
             attackingStatName = "intelligence";
-        } else if (character.getStats().getWisdom() == character.getHighestStat()) {
+        } else if (character.getStatValue("Wisdom") == character.getHighestStat()) {
             attackingStatName = "wisdom";
         } else {
             attackingStatName = "charisma";
