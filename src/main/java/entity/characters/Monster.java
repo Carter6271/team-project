@@ -41,4 +41,14 @@ public class Monster {
     public int getArmorClass() {return armorClass;}
 
     public Stats getStats() {return stats;}
+
+    /**
+     * Returns the stat used to attack for the monster.
+     */
+    public int getAttackingStat() {
+        return max(
+                max(max(stats.getStrength(), stats.getDexterity()),
+                        max(stats.getConstitution(), stats.getIntelligence())),
+                max(stats.getWisdom(), stats.getCharisma()));
+    }
 }
