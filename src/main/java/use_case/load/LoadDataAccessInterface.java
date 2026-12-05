@@ -1,5 +1,9 @@
 package use_case.load;
 
+import entity.Item;
+
+import java.util.List;
+
 public interface LoadDataAccessInterface {
     boolean hasSave(String username);
 
@@ -10,4 +14,7 @@ public interface LoadDataAccessInterface {
     String getClassName(String username);
 
     int getHealth(String username);
+
+    /** The items the player was carrying when they saved (empty if none). */
+    List<Item> getInventory(String username);
 }

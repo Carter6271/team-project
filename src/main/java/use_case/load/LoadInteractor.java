@@ -27,6 +27,7 @@ public class LoadInteractor implements LoadInputBoundary {
                 dataAccess.getDeepestFloor(username),
                 dataAccess.getRaceName(username),
                 dataAccess.getClassName(username),
-                dataAccess.getHealth(username)));
+                dataAccess.getHealth(username),
+                dataAccess.getInventory(username)));
     }
 }

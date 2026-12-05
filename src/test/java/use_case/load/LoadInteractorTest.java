@@ -1,8 +1,11 @@
 package use_case.load;
 
+import entity.Item;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,6 +48,11 @@ class LoadInteractorTest {
         @Override
         public int getHealth(String username) {
             return healths.get(username);
+        }
+
+        @Override
+        public List<Item> getInventory(String username) {
+            return new ArrayList<>();
         }
     }
 

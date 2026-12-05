@@ -4,12 +4,16 @@ import data_access.InMemoryExploreDataAccessObject;
 import data_access.RandomDungeonGenerator;
 import interface_adapter.save.SaveController;
 import entity.Inventory;
+import entity.Item;
 import entity.characters.PlayerCharacter;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Runs the Explore screen. Run main() on its own for testing and demos,
@@ -26,7 +30,7 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1));
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1, Collections.emptyList()));
     }
 
     /** Opens the Explore program with the character created by the character creator (no saving). */
@@ -54,21 +58,39 @@ public class ExploreMain {
      */
     public static void startGame(String username, PlayerCharacter character, SaveController saveController,
                                  int floor) {
+        startGame(username, character, saveController, floor, Collections.emptyList());
+    }
+
+    /**
+     * Opens the Explore program for a player loading a save: starts on the saved floor,
+     * carrying the saved items.
+     *
+     * @param savedItems the items the player had when they saved
+     */
+    public static void startGame(String username, PlayerCharacter character, SaveController saveController,
+                                 int floor, List<Item> savedItems) {
         if (character == null) {
             throw new IllegalArgumentException("Player character required");
         }
-        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController, floor));
+        List<Item> items = new ArrayList<>(savedItems);
+        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController, floor, items));
     }
 
     private static void showExplore(String username, PlayerCharacter character, SaveController saveController,
-                                    int floor) {
+                                    int floor, List<Item> savedItems) {
+        // Put the saved items back in the pack (addItem stops at the capacity).
+        Inventory inventory = new Inventory(INVENTORY_CAPACITY);
+        for (Item item : savedItems) {
+            inventory.addItem(item);
+        }
+
         // One generator builds the starting floor and every floor below it.
         // Floor 1 is the hand-made floor; deeper floors are random (see RandomDungeonGenerator).
         RandomDungeonGenerator floors = new RandomDungeonGenerator();
         InMemoryExploreDataAccessObject dataAccess =
                 new InMemoryExploreDataAccessObject(
                         floors.generateFloor(Math.max(1, floor)),
-                        new Inventory(INVENTORY_CAPACITY),
+                        inventory,
                         character);
 
         JFrame frame = new ExploreAppBuilder(dataAccess)
@@ -85,7 +107,7 @@ public class ExploreMain {
                             + character.getCharacterClass().getName());
         }
 
-        // Save when the window closes (runs before the program exits).
+        // Save when the window closes (runs before the program exits), including the inventory.
         if (username != null && saveController != null) {
             frame.addWindowListener(new WindowAdapter() {
                 @Override
@@ -96,7 +118,8 @@ public class ExploreMain {
                             dataAccess.getDungeon().getFloorNumber(),
                             player.getRace().getName(),
                             player.getCharacterClass().getName(),
-                            player.getHealth());
+                            player.getHealth(),
+                            dataAccess.getInventory().getItems());
                 }
             });
         }

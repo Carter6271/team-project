@@ -91,8 +91,9 @@ public class GameMain {
             openCharacterCreator();
             return;
         }
-        // Continue on the floor the player was on when they last saved.
-        ExploreMain.startGame(save.getUsername(), character, saveController, save.getFloor());
+        // Continue on the floor the player was on when they last saved, with the items they carried.
+        ExploreMain.startGame(save.getUsername(), character, saveController, save.getFloor(),
+                save.getInventory());
         loginFrame.dispose();
     }
 
