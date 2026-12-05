@@ -73,7 +73,6 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
                 if (row.isEmpty()) {
                     continue;
                 }
-                // "darius,6,Elf,Wizard,20,..." -> ["darius", "6", "Elf", "Wizard", "20", "..."]
                 // -1 keeps an empty last column (a player carrying nothing).
                 String[] columns = row.split(",", -1);
                 String username = columns[0];
@@ -156,7 +155,6 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
 
     // ----- turning items into text and back -----
 
-    /** Items -> "Longsword|%2B2+attack...|WEAPON|2|;Potion...|...|POTION|8|". */
     static String encodeItems(List<Item> items) {
         List<String> parts = new ArrayList<>();
         for (Item item : items) {
