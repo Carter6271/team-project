@@ -39,7 +39,13 @@ public class PlayerCharacter {
     }
 
     public void takeDamage(int damage) {
-        health = max(0, health - damage);
+        int damageReduction = 0;
+        for (Item item : inventory.getItems()) {
+            if (item.getType() == ItemType.ARMOR && item.getValue() < 0) {
+                damageReduction += item.getValue();
+            }
+        }
+        health = max(0, health - (damage + damageReduction));
     }
 
     public boolean isAlive() {

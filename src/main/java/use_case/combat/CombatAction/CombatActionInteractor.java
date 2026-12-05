@@ -96,7 +96,13 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
         int attackRoll = diceRoller.roll(20) + ((monster.getAttackingStat() - 10) / 3);
 
         message.append("\n").append(monster.getName()).append(" attacks!");
-        if (attackRoll >= character.getArmorClass()) {
+        int armorClassBoost = 0;
+        for (Item item : character.getInventory().getItems()) {
+            if (item.getType() == ItemType.ARMOR && item.getValue() > 0) {
+                armorClassBoost += item.getValue();
+            }
+        }
+        if (attackRoll >= character.getArmorClass() + armorClassBoost) {
             int damage = diceRoller.roll(2, 6);
             character.takeDamage(damage);
             message.append("\nIt rolled ").append(attackRoll).append(" and hit!")
