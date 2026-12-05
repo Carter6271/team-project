@@ -158,9 +158,9 @@ public class RandomDungeonGenerator implements FloorGenerator {
             monsterCandidates.get(i).setMonster(randomMonster());
         }
 
-        // 4. Every room gets 1 or 2 random items.
+        // 4. Every room gets 0 to 2 random items.
         for (Room room : rooms) {
-            int itemCount = 1 + random.nextInt(2);
+            int itemCount = random.nextInt(3);
             for (int i = 0; i < itemCount; i++) {
                 room.addItem(randomItem());
             }

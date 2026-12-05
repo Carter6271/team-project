@@ -26,7 +26,7 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1));
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1, () -> { }));
     }
 
     /** Opens the Explore program with the character created by the character creator (no saving). */
@@ -54,14 +54,20 @@ public class ExploreMain {
      */
     public static void startGame(String username, PlayerCharacter character, SaveController saveController,
                                  int floor) {
+        startGame(username, character, saveController, floor, () -> { });
+    }
+
+    /** Opens a game with an action to run when combat defeats the character. */
+    public static void startGame(String username, PlayerCharacter character, SaveController saveController,
+                                 int floor, Runnable defeatHandler) {
         if (character == null) {
             throw new IllegalArgumentException("Player character required");
         }
-        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController, floor));
+        SwingUtilities.invokeLater(() -> showExplore(username, character, saveController, floor, defeatHandler));
     }
 
     private static void showExplore(String username, PlayerCharacter character, SaveController saveController,
-                                    int floor) {
+                                    int floor, Runnable defeatHandler) {
         // One generator builds the starting floor and every floor below it.
         // Floor 1 is the hand-made floor; deeper floors are random (see RandomDungeonGenerator).
         RandomDungeonGenerator floors = new RandomDungeonGenerator();
@@ -71,12 +77,27 @@ public class ExploreMain {
                         new Inventory(INVENTORY_CAPACITY),
                         character);
 
+        JFrame[] frameHolder = new JFrame[1];
         JFrame frame = new ExploreAppBuilder(dataAccess)
                 .withFloorGenerator(floors)
+                .withDefeatHandler(() -> {
+                    if (username != null && saveController != null) {
+                        PlayerCharacter defeatedPlayer = dataAccess.getPlayerCharacter();
+                        saveController.execute(
+                                username,
+                                dataAccess.getDungeon().getFloorNumber(),
+                                defeatedPlayer.getRace().getName(),
+                                defeatedPlayer.getCharacterClass().getName(),
+                                defeatedPlayer.getHealth());
+                    }
+                    frameHolder[0].dispose();
+                    defeatHandler.run();
+                })
                 .addExploreView()
                 .addCombatView()
                 .addExploreUseCases()
                 .build();
+        frameHolder[0] = frame;
         if (character != null) {
             frame.setTitle(
                     "D&D Dungeon Crawler - Explore - "

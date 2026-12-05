@@ -59,12 +59,15 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
                     continue;
                 }
                 // "darius,6,Elf,Wizard,20" -> ["darius", "6", "Elf", "Wizard", "20"]
-                String[] columns = row.split(",");
+                String[] columns = row.split(",", -1);
                 String username = columns[0];
                 deepestFloors.put(username, Integer.parseInt(columns[1].trim()));
-                raceNames.put(username, columns[2]);
-                classNames.put(username, columns[3]);
-                healths.put(username, Integer.parseInt(columns[4].trim()));
+                if (columns.length >= 5 && !columns[2].isEmpty() && !columns[3].isEmpty()
+                        && !columns[4].trim().isEmpty()) {
+                    raceNames.put(username, columns[2]);
+                    classNames.put(username, columns[3]);
+                    healths.put(username, Integer.parseInt(columns[4].trim()));
+                }
             }
         } catch (IOException ex) {
             throw new RuntimeException(ex);
@@ -79,9 +82,9 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
             for (String username : deepestFloors.keySet()) {
                 writer.write(username + ","
                         + deepestFloors.get(username) + ","
-                        + raceNames.get(username) + ","
-                        + classNames.get(username) + ","
-                        + healths.get(username));
+                        + raceNames.getOrDefault(username, "") + ","
+                        + classNames.getOrDefault(username, "") + ","
+                        + (healths.containsKey(username) ? healths.get(username) : ""));
                 writer.newLine();
             }
         } catch (IOException ex) {
@@ -93,7 +96,7 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
 
     @Override
     public boolean hasSave(String username) {
-        return deepestFloors.containsKey(username);
+        return raceNames.containsKey(username) && classNames.containsKey(username) && healths.containsKey(username);
     }
 
     @Override
@@ -109,6 +112,15 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         raceNames.put(username, raceName);
         classNames.put(username, className);
         healths.put(username, health);
+        writeFile();
+    }
+
+    @Override
+    public void deleteSave(String username) {
+        raceNames.remove(username);
+        classNames.remove(username);
+        healths.remove(username);
+        // Keep deepestFloors so the player remains on the leaderboard.
         writeFile();
     }
 

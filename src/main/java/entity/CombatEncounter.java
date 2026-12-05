@@ -39,6 +39,7 @@ public class CombatEncounter {
     public void checkStatus() {
         if (!character.isAlive() || !monster.isAlive()) {
             isDone = true;
+            character.clearCombatStatBonuses();
         }
     }
 }

@@ -2,6 +2,8 @@ package use_case.combat.CombatAction;
 
 import entity.CombatEncounter;
 import entity.DiceRoller;
+import entity.Item;
+import entity.ItemType;
 import entity.characters.Monster;
 import entity.characters.PlayerCharacter;
 import org.jetbrains.annotations.NotNull;
@@ -57,6 +59,27 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
                 presenter.prepareSuccessView(outputData);
                 break;
             case USE_ITEM:
+                Item item = character.getInventory().findItem(inputData.getItemName());
+                if (item == null || item.getType() != ItemType.POTION) {
+                    // Invalid item uses have no effect and do not use the player's turn.
+                    break;
+                }
+
+                if (item.isHealingPotion()) {
+                    character.heal(item.getValue());
+                    message.append("\nYou used ").append(item.getName()).append(" and restored ")
+                            .append(item.getValue()).append(" HP.");
+                } else {
+                    character.addCombatStatBonus(item.getEffectStat(), item.getValue());
+                    message.append("\nYou used ").append(item.getName()).append(" and gained +")
+                            .append(item.getValue()).append(" ").append(item.getEffectStat())
+                            .append(" until combat ends.");
+                }
+                character.getInventory().removeItem(item);
+                combat.setPlayerTurn(false);
+                presenter.prepareSuccessView(new CombatActionOutputData(monster.getName(),
+                        character.getHealth(), monster.getCurrentHealth(), message.toString(),
+                        combat.isPlayerTurn(), combat.isDone(), combat.isDone() && character.isAlive()));
                 break;
         }
     }
@@ -64,14 +87,19 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
     private void resolvePlayerAttack(PlayerCharacter character, Monster monster,
                                      StringBuilder message) {
         int attackingStat = character.getAttackingStat();
-        String statName = getAttackingStatName(character, attackingStat);
+        String statName = getAttackingStatName(character);
         int attackRoll = diceRoller.roll(20) + (attackingStat - 10);
 
         message.append("\nYou attack using your ").append(statName).append(".");
         if (attackRoll >= monster.getArmorClass()) {
             String playerClass = character.getCharacterClass().getName();
-
-            int damage = getDamageDice(playerClass, diceRoller);
+            int damageBoost = 0;
+            for (Item item : character.getInventory().getItems()) {
+                if (item.getType() == ItemType.WEAPON && item.getValue() < 0) {
+                    damageBoost += Math.abs(item.getValue());
+                }
+            }
+            int damage = getDamageDice(playerClass, diceRoller) + damageBoost;
 
             monster.takeDamage(damage);
             message.append("\nYou rolled ").append(attackRoll).append(" and hit!")
@@ -86,11 +114,17 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
     private void resolveMonsterAttack(CombatEncounter combat, StringBuilder message) {
         PlayerCharacter character = combat.getCharacter();
         Monster monster = combat.getMonster();
-        int attackRoll = diceRoller.roll(20) + (monster.getStats().getStrength() - 10);
+        int attackRoll = diceRoller.roll(20) + ((monster.getAttackingStat() - 10) / 3);
 
         message.append("\n").append(monster.getName()).append(" attacks!");
-        if (attackRoll >= character.getArmorClass()) {
-            int damage = diceRoller.roll(2, 4);
+        int armorClassBoost = 0;
+        for (Item item : character.getInventory().getItems()) {
+            if (item.getType() == ItemType.ARMOR && item.getValue() > 0) {
+                armorClassBoost += item.getValue();
+            }
+        }
+        if (attackRoll >= character.getArmorClass() + armorClassBoost) {
+            int damage = diceRoller.roll(2, 6);
             character.takeDamage(damage);
             message.append("\nIt rolled ").append(attackRoll).append(" and hit!")
                     .append("\nYou took ").append(damage).append(" damage.");
@@ -101,25 +135,37 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
         }
         combat.checkStatus();
     }
-
+    //Helper classes:
+    /**
+     *
+     * @param character The player character
+     * @return name of stat character uses for attack
+     */
     @NotNull
-    private static String getAttackingStatName(PlayerCharacter character, int characterAttackingStat) {
+    private static String getAttackingStatName(PlayerCharacter character) {
         String attackingStatName;
-        if (character.getStats().getStrength() == characterAttackingStat) {
+        if (character.getStatValue("Strength") == character.getHighestStat()) {
             attackingStatName = "strength";
-        } else if (character.getStats().getDexterity() == characterAttackingStat) {
+        } else if (character.getStatValue("Dexterity") == character.getHighestStat()) {
             attackingStatName = "dexterity";
-        } else if (character.getStats().getConstitution() == characterAttackingStat) {
+        } else if (character.getStatValue("Constitution") == character.getHighestStat()) {
             attackingStatName = "constitution";
-        } else if (character.getStats().getIntelligence() == characterAttackingStat) {
+        } else if (character.getStatValue("Intelligence") == character.getHighestStat()) {
             attackingStatName = "intelligence";
-        } else if (character.getStats().getWisdom() == characterAttackingStat) {
+        } else if (character.getStatValue("Wisdom") == character.getHighestStat()) {
             attackingStatName = "wisdom";
         } else {
             attackingStatName = "charisma";
         }
         return attackingStatName;
     }
+
+    /**
+     *
+     * @param characterClass The class of the character
+     * @param diceRoller     diceroller object
+     * @return damage calculation for specific class
+     */
     private static int getDamageDice(String characterClass, DiceRoller diceRoller) {
         int damageRoll;
         switch (characterClass) {

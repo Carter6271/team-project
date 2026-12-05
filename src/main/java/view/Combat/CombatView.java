@@ -20,7 +20,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
-import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -44,8 +43,6 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
 
     private CombatActionController combatActionController;
 
-    private static final int ATTACK_DELAY_MS = 800;
-
     // ----- Swing components -----
 
     private final JLabel titleLabel = new JLabel("COMBAT", SwingConstants.CENTER);
@@ -64,7 +61,6 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
 
     private final JButton attackButton = new JButton("Attack");
     private final JButton itemsButton = new JButton("Use Selected Item");
-    private boolean monsterTurnScheduled;
 
     /**
      * Builds the screen and starts listening to the view model.
@@ -97,7 +93,6 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
     /** Gives this view the controller used for actions during combat. */
     public void setCombatController(CombatActionController combatController) {
         this.combatActionController = combatController;
-        scheduleMonsterTurn(viewModel.getState());
     }
 
     /**
@@ -258,26 +253,6 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
         CombatState state = viewModel.getState();
         setFields(state);
         setInventoryFields(exploreViewModel.getState());
-        scheduleMonsterTurn(state);
-    }
-
-    private void scheduleMonsterTurn(CombatState state) {
-        if (state.isCombatFinished() || state.isPlayerTurn() || state.getMonsterName().isEmpty()) {
-            monsterTurnScheduled = false;
-            return;
-        }
-        if (monsterTurnScheduled || combatActionController == null) {
-            return;
-        }
-
-        monsterTurnScheduled = true;
-        Timer timer = new Timer(ATTACK_DELAY_MS, event -> {
-            monsterTurnScheduled = false;
-            combatActionController.execute(new CombatActionInputData(
-                    CombatActionInputData.Action.ATTACK, null));
-        });
-        timer.setRepeats(false);
-        timer.start();
     }
 
     @Override
@@ -302,7 +277,8 @@ public class CombatView extends JPanel implements CombatViewModelListener, Explo
         );
 
         boolean combatStarted = !state.getMonsterName().isEmpty();
-        attackButton.setEnabled(combatStarted && state.isPlayerTurn() && !state.isCombatFinished());
+        attackButton.setEnabled(combatStarted && !state.isCombatFinished());
+        attackButton.setText(state.isPlayerTurn() ? "Attack" : "Continue");
 
         if (state.isCombatFinished()) {
             if (state.isCharacterWon()) {

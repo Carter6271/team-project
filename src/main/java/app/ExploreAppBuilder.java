@@ -64,6 +64,7 @@ public class ExploreAppBuilder {
     private MoveController moveController;
     /** Builds floors 2, 3, ... when the player goes down the stairs. */
     private FloorGenerator floorGenerator;
+    private Runnable defeatHandler = () -> { };
 
     /**
      * Creates the builder.
@@ -86,6 +87,12 @@ public class ExploreAppBuilder {
      */
     public ExploreAppBuilder withFloorGenerator(FloorGenerator floorGenerator) {
         this.floorGenerator = floorGenerator;
+        return this;
+    }
+
+    /** Sets the action run after the player's character is defeated. */
+    public ExploreAppBuilder withDefeatHandler(Runnable defeatHandler) {
+        this.defeatHandler = defeatHandler;
         return this;
     }
 
@@ -120,7 +127,7 @@ public class ExploreAppBuilder {
         // Combat is started by Move when it enters a room containing a monster.
         if (combatViewModel == null) addCombatView();
         CombatPresenter combatPresenter = new CombatPresenter(combatViewModel, exploreViewModel,
-                viewManagerModel, dataAccess);
+                viewManagerModel, dataAccess, defeatHandler);
         CombatDataAccessInterface combatDataAccess = new InMemoryCombatDataAccessObject();
         CombatActionInputBoundary combatActionInteractor = new CombatActionInteractor(combatDataAccess,
                 combatPresenter, new RandomDiceRoller());

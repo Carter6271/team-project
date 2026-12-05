@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 /**
  * Loads items for the dungeon from the D&D 5e API (https://www.dnd5eapi.co/).
@@ -39,6 +40,9 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
     private static final int TIMEOUT_SECONDS = 5;
     /** An unarmored character's Armor Class; armor's power is how much it adds to this. */
     private static final int UNARMORED_AC = 10;
+    /** Reject API placeholder entries such as "Weapon 1" and "Armor 2". */
+    private static final Pattern PLACEHOLDER_EQUIPMENT_NAME =
+            Pattern.compile("^(weapon|armor)\\s*[-+]?\\s*\\d+$", Pattern.CASE_INSENSITIVE);
 
     // Power of a magic item, based on its rarity: rarer items are stronger.
     private static final int POWER_COMMON = 2;
@@ -89,6 +93,10 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
         if (cache.containsKey(path)) {
             return cache.get(path);
         }
+        if (isPlaceholderEquipmentName(index.replace('-', ' '))) {
+            cache.put(path, null);
+            return null;
+        }
         Item item = null;
         JSONObject json = fetchJson(path);
         if (json != null) {
@@ -112,6 +120,9 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
                 // The reply wasn't the JSON we expected; leave item as null.
                 item = null;
             }
+        }
+        if (item != null && isPlaceholderEquipmentName(item.getName())) {
+            item = null;
         }
         cache.put(path, item);
         return item;
@@ -168,11 +179,18 @@ public class Dnd5eItemDataAccessObject implements ItemDataAccessInterface {
             if (url.startsWith(prefix)) {
                 String path = url.substring(prefix.length());
                 if (path.startsWith(EQUIPMENT + "/") || path.startsWith(MAGIC_ITEMS + "/")) {
-                    paths.add(path);
+                    String index = path.substring(path.indexOf('/') + 1);
+                    if (!isPlaceholderEquipmentName(index.replace('-', ' '))) {
+                        paths.add(path);
+                    }
                 }
             }
         }
         return paths;
+    }
+
+    private static boolean isPlaceholderEquipmentName(String name) {
+        return name != null && PLACEHOLDER_EQUIPMENT_NAME.matcher(name.trim()).matches();
     }
 
     /**
