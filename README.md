@@ -157,11 +157,6 @@ n/a
       2. The system ends the combat encounter.
       3. The system records the character's final progress as a numerical score.
       4. The use case ends.
-
-  12a. The monster has loot that is dropped:
-      1. The system displays what loot was dropped by the monster.
-      2. The system adds the selected items if sufficient inventory space is available.
-      3. Any uncollected items remain available.
 ```
 ### Use Case 4
 • Name: Save and load the game, and view the leaderboard.
