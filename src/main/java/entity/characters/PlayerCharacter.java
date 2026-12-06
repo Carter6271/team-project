@@ -1,5 +1,12 @@
 package entity.characters;
 
+import entity.Inventory;
+import entity.Item;
+import entity.ItemType;
+
+import java.util.HashMap;
+import java.util.Map;
+
 import static java.lang.Math.max;
 
 /**
@@ -7,12 +14,16 @@ import static java.lang.Math.max;
  * race, character class, and stats.
  */
 public class PlayerCharacter {
+    private static final int DEFAULT_INVENTORY_CAPACITY = 10;
+
     private int health;
     private int maxHealth;
     private int armorClass;
     private final Race race;
     private final CharacterClass characterClass;
     private final Stats stats;
+    private Inventory inventory = new Inventory(DEFAULT_INVENTORY_CAPACITY);
+    private final Map<String, Integer> combatStatBonuses = new HashMap<>();
 
     /**
      * Creates a player character.
@@ -32,7 +43,16 @@ public class PlayerCharacter {
     }
 
     public void takeDamage(int damage) {
-        health = max(0, health - damage);
+        int damageReduction = 0;
+        for (Item item : inventory.getItems()) {
+            if (item.getType() == ItemType.ARMOR && item.getValue() < 0) {
+                damageReduction += item.getValue();
+            }
+        }
+        health = max(0, health - (damage + damageReduction));
+    }
+    public void heal(int heal){
+        health = health + heal;
     }
 
     public boolean isAlive() {
@@ -44,7 +64,7 @@ public class PlayerCharacter {
     }
 
     public int getArmorClass() {
-        return armorClass;
+        return 10 + getStatValue("Dexterity") / 2;
     }
 
     /**
@@ -70,13 +90,82 @@ public class PlayerCharacter {
         return stats;
     }
 
+    /** Returns the inventory. */
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    /** Attaches this character to the inventory used by the current game session. */
+    public void setInventory(Inventory inventory) {
+        if (inventory == null) {
+            throw new IllegalArgumentException("Inventory required");
+        }
+        this.inventory = inventory;
+    }
+
     /**
      * Returns the stat used to attack for the player character.
      */
     public int getAttackingStat() {
+        int highestStat = max(
+                max(max(getStatValue("Strength"), getStatValue("Dexterity")),
+                        max(getStatValue("Constitution"), getStatValue("Intelligence"))),
+                max(getStatValue("Wisdom"), getStatValue("Charisma")));
+        int weaponBonus = 0;
+        for (Item item : inventory.getItems()) {
+            if (item.getType() == ItemType.WEAPON && item.getValue() > 0) {
+                weaponBonus += item.getValue();
+            }
+        }
+        return highestStat + weaponBonus;
+    }
+    /** Returns the highest effective stat, including active combat potion bonuses. */
+    public int getHighestStat() {
         return max(
-                max(max(stats.getStrength(), stats.getDexterity()),
-                        max(stats.getConstitution(), stats.getIntelligence())),
-                max(stats.getWisdom(), stats.getCharisma()));
+                max(max(getStatValue("Strength"), getStatValue("Dexterity")),
+                        max(getStatValue("Constitution"), getStatValue("Intelligence"))),
+                max(getStatValue("Wisdom"), getStatValue("Charisma")));
+    }
+
+    /** Returns the base score plus any temporary bonus active in combat. */
+    public int getStatValue(String statName) {
+        int baseValue;
+        switch (statName) {
+            case "Strength":
+                baseValue = stats.getStrength();
+                break;
+            case "Dexterity":
+                baseValue = stats.getDexterity();
+                break;
+            case "Constitution":
+                baseValue = stats.getConstitution();
+                break;
+            case "Intelligence":
+                baseValue = stats.getIntelligence();
+                break;
+            case "Wisdom":
+                baseValue = stats.getWisdom();
+                break;
+            case "Charisma":
+                baseValue = stats.getCharisma();
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown stat: " + statName);
+        }
+        return baseValue + combatStatBonuses.getOrDefault(statName, 0);
+    }
+
+    /** Adds a stat bonus that lasts until the current combat encounter ends. */
+    public void addCombatStatBonus(String statName, int bonus) {
+        if (bonus <= 0) {
+            throw new IllegalArgumentException("Combat stat bonus must be positive");
+        }
+        getStatValue(statName); // Validate the stat name before storing it.
+        combatStatBonuses.merge(statName, bonus, Integer::sum);
+    }
+
+    /** Removes all temporary stat bonuses when combat ends. */
+    public void clearCombatStatBonuses() {
+        combatStatBonuses.clear();
     }
 }

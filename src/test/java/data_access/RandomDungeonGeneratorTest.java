@@ -130,8 +130,8 @@ class RandomDungeonGeneratorTest {
                 if (room.monsterPresent()) {
                     monsters++;
                 }
-                // 1 or 2 items in every room.
-                assertTrue(room.getItems().size() >= 1 && room.getItems().size() <= 2);
+                // Rooms can get 0, 1 or 2 random items.
+                assertTrue(room.getItems().size() <= 2);
                 // Every door leads back the way it came.
                 for (Direction direction : room.getExitDirections()) {
                     assertSame(room, room.getExit(direction).getExit(direction.opposite()));

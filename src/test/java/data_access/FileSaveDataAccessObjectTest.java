@@ -91,4 +91,23 @@ class FileSaveDataAccessObjectTest {
         assertTrue(loaded.getRooms().get(1).isMonsterPresent());
         assertEquals(Arrays.asList("Potion of Healing", "Odd; name|x"), loaded.getRooms().get(1).getItemNames());
     }
+
+    @Test
+    void deletingCharacterSaveKeepsLeaderboardScoreAfterReopening() throws IOException {
+        File file = tempFile();
+        FileSaveDataAccessObject dao = new FileSaveDataAccessObject(file.getPath());
+        dao.saveGame("emily", 6, "Dwarf", "Fighter", 0,
+                Collections.singletonList(new Item("Potion", "", ItemType.POTION, 5)), null);
+
+        dao.deleteCharacterSave("emily");
+        FileSaveDataAccessObject reopened = new FileSaveDataAccessObject(file.getPath());
+
+        assertFalse(reopened.hasSave("emily"));
+        assertTrue(reopened.hasLeaderboardEntry("emily"));
+        assertEquals(6, reopened.getDeepestFloor("emily"));
+        assertEquals("emily", reopened.getAllEntries().get(0).getUsername());
+        assertEquals(6, reopened.getAllEntries().get(0).getDeepestFloor());
+        assertTrue(reopened.getInventory("emily").isEmpty());
+        assertNull(reopened.getFloorState("emily"));
+    }
 }

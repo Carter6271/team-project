@@ -55,6 +55,7 @@ public class AppBuilder {
     private LoggedInView loggedInView;
     private LoginView loginView;
     private Consumer<String> loginSuccessHandler;
+    private LogoutController logoutController;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -132,9 +133,19 @@ public class AppBuilder {
         final LogoutInputBoundary logoutInteractor =
                 new LogoutInteractor(userDataAccessObject, logoutOutputBoundary);
 
-        final LogoutController logoutController = new LogoutController(logoutInteractor);
+        logoutController = new LogoutController(logoutInteractor);
         loggedInView.setLogoutController(logoutController);
         return this;
+    }
+
+    /** Returns the application to the login screen through the normal logout flow. */
+    public void returnToLogin() {
+        if (logoutController != null) {
+            logoutController.execute();
+        } else {
+            viewManagerModel.setState(interface_adapter.calogin.login.LoginViewModel.VIEW_NAME);
+            viewManagerModel.notifyViewChanged();
+        }
     }
 
     public JFrame build() {

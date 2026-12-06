@@ -32,7 +32,8 @@ public class ExploreMain {
      */
     public static void main(String[] args) {
         // Swing rule: create and change UI components only on the Swing event thread.
-        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1, Collections.emptyList(), null));
+        SwingUtilities.invokeLater(() -> showExplore(null, null, null, 1,
+                Collections.emptyList(), null, () -> { }));
     }
 
     /** Opens the Explore program with the character created by the character creator (no saving). */
@@ -72,16 +73,24 @@ public class ExploreMain {
      */
     public static void startGame(String username, PlayerCharacter character, SaveController saveController,
                                  int floor, List<Item> savedItems, SavedFloor savedFloor) {
+        startGame(username, character, saveController, floor, savedItems, savedFloor, () -> { });
+    }
+
+    /** Opens a game with a callback for a character defeated in combat. */
+    public static void startGame(String username, PlayerCharacter character, SaveController saveController,
+                                 int floor, List<Item> savedItems, SavedFloor savedFloor,
+                                 Runnable defeatHandler) {
         if (character == null) {
             throw new IllegalArgumentException("Player character required");
         }
         List<Item> items = new ArrayList<>(savedItems);
         SwingUtilities.invokeLater(
-                () -> showExplore(username, character, saveController, floor, items, savedFloor));
+                () -> showExplore(username, character, saveController, floor, items, savedFloor, defeatHandler));
     }
 
     private static void showExplore(String username, PlayerCharacter character, SaveController saveController,
-                                    int floor, List<Item> savedItems, SavedFloor savedFloor) {
+                                    int floor, List<Item> savedItems, SavedFloor savedFloor,
+                                    Runnable defeatHandler) {
         // Put the saved items back in the pack (addItem stops at the capacity).
         Inventory inventory = new Inventory(INVENTORY_CAPACITY);
         for (Item item : savedItems) {
@@ -108,12 +117,29 @@ public class ExploreMain {
                         inventory,
                         character);
 
+        JFrame[] frameHolder = new JFrame[1];
         JFrame frame = new ExploreAppBuilder(dataAccess)
                 .withFloorGenerator(floors)
+                .withDefeatHandler(() -> {
+                    if (username != null && saveController != null) {
+                        PlayerCharacter defeatedPlayer = dataAccess.getPlayerCharacter();
+                        saveController.execute(
+                                username,
+                                dataAccess.getDungeon().getFloorNumber(),
+                                defeatedPlayer.getRace().getName(),
+                                defeatedPlayer.getCharacterClass().getName(),
+                                defeatedPlayer.getHealth(),
+                                dataAccess.getInventory().getItems(),
+                                SavedFloor.of(dataAccess.getDungeon()));
+                    }
+                    frameHolder[0].dispose();
+                    defeatHandler.run();
+                })
                 .addExploreView()
                 .addCombatView()
                 .addExploreUseCases()
                 .build();
+        frameHolder[0] = frame;
         if (character != null) {
             frame.setTitle(
                     "D&D Dungeon Crawler - Explore - "

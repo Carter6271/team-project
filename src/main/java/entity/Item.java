@@ -5,8 +5,8 @@ package entity;
  *
  * <p>What the value means depends on the type:</p>
  * <ul>
- *   <li>WEAPON: added to the character's attacking stat while carried.</li>
- *   <li>ARMOR: added to the character's Armor Class while carried.</li>
+ *   <li>WEAPON: added to the character's attacking stat or damage while carried.</li>
+ *   <li>ARMOR: added to the character's Armor Class or nullifies damage while carried.</li>
  *   <li>POTION: used up in combat. If effectStat is null it restores that many HP;
  *       otherwise it adds that much to the named stat (e.g. "Strength") for the fight.</li>
  * </ul>
