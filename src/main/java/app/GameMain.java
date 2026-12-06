@@ -40,9 +40,7 @@ public class GameMain {
     private JFrame loginFrame;
     private LoadController loadController;
     private SaveController saveController;
-    private LeaderboardController leaderboardController;
     private String currentUsername;
-    private AppBuilder loginAppBuilder;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new GameMain().start());
@@ -55,7 +53,7 @@ public class GameMain {
         loadController = new LoadController(new LoadInteractor(saves, startGamePresenter));
         saveController = new SaveController(new SaveInteractor(saves, new ConsoleSavePresenter()));
 
-        loginAppBuilder = new AppBuilder()
+        loginFrame = new AppBuilder()
                 .addLoginView()
                 .addSignupView()
                 .addLoggedInView()
@@ -63,12 +61,12 @@ public class GameMain {
                 .addSignupUseCase()
                 .addLoginUseCase()
                 .addLogoutUseCase()
-                .addChangePasswordUseCase();
-        loginFrame = loginAppBuilder.build();
+                .addChangePasswordUseCase()
+                .build();
         // Leaderboard on the right side of the login window.
         LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel();
         LeaderboardPanel leaderboardPanel = new LeaderboardPanel(leaderboardViewModel);
-        leaderboardController = new LeaderboardController(
+        LeaderboardController leaderboardController = new LeaderboardController(
                 new LeaderboardInteractor(saves, new LeaderboardPresenter(leaderboardViewModel)));
         loginFrame.add(leaderboardPanel, BorderLayout.EAST);
         leaderboardController.execute();
@@ -93,30 +91,21 @@ public class GameMain {
             openCharacterCreator();
             return;
         }
-        // Continue on the floor the player was on when they last saved.
+        // Continue where the player was when they last saved: same floor, room, items and cleared rooms.
         ExploreMain.startGame(save.getUsername(), character, saveController, save.getFloor(),
-                () -> returnToLoginAfterDefeat(save.getUsername()));
-        loginFrame.setVisible(false);
+                save.getInventory(), save.getFloorState());
+        loginFrame.dispose();
     }
 
     /** No save: open the character creator, which then starts the dungeon. */
     private void openCharacterCreator() {
         SwingCharacterCreatorView view = new SwingCharacterCreatorView(catalog);
         view.setStartGameHandler(
-                character -> ExploreMain.startGame(currentUsername, character, saveController, 1,
-                        () -> returnToLoginAfterDefeat(currentUsername)));
+                character -> ExploreMain.startGame(currentUsername, character, saveController));
         SwingCreateCharacterPresenter presenter = new SwingCreateCharacterPresenter(view);
         view.setController(
                 new CreateCharacterController(new CreateCharacterInteractor(catalog, presenter)));
         view.showWindow();
-        loginFrame.setVisible(false);
-    }
-
-    private void returnToLoginAfterDefeat(String username) {
-        saves.deleteSave(username);
-        currentUsername = null;
-        leaderboardController.execute();
-        loginAppBuilder.returnToLogin();
-        loginFrame.setVisible(true);
+        loginFrame.dispose();
     }
 }

@@ -1,8 +1,12 @@
 package use_case.save;
 
+import entity.Item;
+import entity.ItemType;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,6 +19,7 @@ class SaveInteractorTest {
         final Map<String, String> races = new HashMap<>();
         final Map<String, String> classes = new HashMap<>();
         final Map<String, Integer> healths = new HashMap<>();
+        final Map<String, List<Item>> inventories = new HashMap<>();
 
         @Override
         public boolean hasSave(String username) {
@@ -27,7 +32,9 @@ class SaveInteractorTest {
         }
 
         @Override
-        public void saveGame(String username, int floor, String raceName, String className, int health) {
+        public void saveGame(String username, int floor, String raceName, String className, int health,
+                             List<Item> inventory, entity.SavedFloor floorState) {
+            inventories.put(username, inventory);
             floors.put(username, floor);
             races.put(username, raceName);
             classes.put(username, className);
@@ -114,5 +121,21 @@ class SaveInteractorTest {
 
         assertNotNull(presenter.errorMessage);
         assertFalse(dataAccess.hasSave("darius"));
+    }
+
+    @Test
+    void saveStoresInventory() {
+        InMemorySaveDataAccess dataAccess = new InMemorySaveDataAccess();
+        SaveInteractor interactor = new SaveInteractor(dataAccess, new RecordingPresenter());
+        List<Item> items = Arrays.asList(
+                new Item("Longsword", "+2 attack while you carry it.", ItemType.WEAPON, 2),
+                new Item("Potion of Heroism", "+1 Wisdom", ItemType.POTION, 1, "Wisdom"));
+
+        interactor.execute(new SaveInputData("darius", 3, "Elf", "Wizard", 20, items));
+
+        List<Item> saved = dataAccess.inventories.get("darius");
+        assertEquals(2, saved.size());
+        assertEquals("Longsword", saved.get(0).getName());
+        assertEquals("Wisdom", saved.get(1).getEffectStat());
     }
 }
