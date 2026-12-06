@@ -29,7 +29,8 @@ public class SaveInteractor implements SaveInputBoundary {
             deepest = Math.max(deepest, dataAccess.getDeepestFloor(username));
         }
 
-        dataAccess.saveGame(username, deepest, raceName, className, inputData.getHealth());
+        dataAccess.saveGame(username, deepest, raceName, className, inputData.getHealth(),
+                inputData.getInventory(), inputData.getFloorState());
         presenter.prepareSuccessView(new SaveOutputData(username, deepest));
     }
 }
