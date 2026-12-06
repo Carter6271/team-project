@@ -25,7 +25,7 @@ public class SaveInteractor implements SaveInputBoundary {
         }
 
         int deepest = inputData.getDeepestFloor();
-        if (dataAccess.hasSave(username)) {
+        if (dataAccess.hasLeaderboardEntry(username)) {
             deepest = Math.max(deepest, dataAccess.getDeepestFloor(username));
         }
 

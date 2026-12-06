@@ -23,6 +23,11 @@ class SaveInteractorTest {
 
         @Override
         public boolean hasSave(String username) {
+            return races.containsKey(username) && classes.containsKey(username) && healths.containsKey(username);
+        }
+
+        @Override
+        public boolean hasLeaderboardEntry(String username) {
             return floors.containsKey(username);
         }
 
@@ -96,6 +101,20 @@ class SaveInteractorTest {
         // The best floor (5) is kept, but health is the latest value (8).
         assertEquals(5, dataAccess.getDeepestFloor("darius"));
         assertEquals(8, dataAccess.healths.get("darius"));
+    }
+
+    @Test
+    void newCharacterSaveKeepsLeaderboardScoreFromDeletedCharacter() {
+        InMemorySaveDataAccess dataAccess = new InMemorySaveDataAccess();
+        dataAccess.floors.put("darius", 8);
+        RecordingPresenter presenter = new RecordingPresenter();
+        SaveInteractor interactor = new SaveInteractor(dataAccess, presenter);
+
+        interactor.execute(new SaveInputData("darius", 2, "Elf", "Wizard", 20));
+
+        assertEquals(8, dataAccess.getDeepestFloor("darius"));
+        assertEquals(8, presenter.successData.getDeepestFloor());
+        assertTrue(dataAccess.hasSave("darius"));
     }
 
     @Test

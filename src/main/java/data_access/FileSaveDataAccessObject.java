@@ -86,13 +86,16 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
                 String[] columns = row.split(",", -1);
                 String username = columns[0];
                 deepestFloors.put(username, Integer.parseInt(columns[1].trim()));
-                raceNames.put(username, columns[2]);
-                classNames.put(username, columns[3]);
-                healths.put(username, Integer.parseInt(columns[4].trim()));
-                inventories.put(username, columns.length > 5 ? decodeItems(columns[5]) : new ArrayList<>());
-                SavedFloor floorState = columns.length > 6 ? decodeFloor(columns[6]) : null;
-                if (floorState != null) {
-                    floorStates.put(username, floorState);
+                if (columns.length >= 5 && !columns[2].isEmpty() && !columns[3].isEmpty()
+                        && !columns[4].trim().isEmpty()) {
+                    raceNames.put(username, columns[2]);
+                    classNames.put(username, columns[3]);
+                    healths.put(username, Integer.parseInt(columns[4].trim()));
+                    inventories.put(username, columns.length > 5 ? decodeItems(columns[5]) : new ArrayList<>());
+                    SavedFloor floorState = columns.length > 6 ? decodeFloor(columns[6]) : null;
+                    if (floorState != null) {
+                        floorStates.put(username, floorState);
+                    }
                 }
             }
         } catch (IOException ex) {
@@ -108,9 +111,9 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
             for (String username : deepestFloors.keySet()) {
                 writer.write(username + ","
                         + deepestFloors.get(username) + ","
-                        + raceNames.get(username) + ","
-                        + classNames.get(username) + ","
-                        + healths.get(username) + ","
+                        + raceNames.getOrDefault(username, "") + ","
+                        + classNames.getOrDefault(username, "") + ","
+                        + (healths.containsKey(username) ? healths.get(username) : "") + ","
                         + encodeItems(inventories.getOrDefault(username, new ArrayList<>())) + ","
                         + encodeFloor(floorStates.get(username)));
                 writer.newLine();
@@ -124,6 +127,11 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
 
     @Override
     public boolean hasSave(String username) {
+        return raceNames.containsKey(username) && classNames.containsKey(username) && healths.containsKey(username);
+    }
+
+    @Override
+    public boolean hasLeaderboardEntry(String username) {
         return deepestFloors.containsKey(username);
     }
 
@@ -147,6 +155,16 @@ public class FileSaveDataAccessObject implements SaveDataAccessInterface,
         classNames.put(username, className);
         healths.put(username, health);
         inventories.put(username, new ArrayList<>(inventory));
+        writeFile();
+    }
+
+    /** Deletes the character save but keeps the deepest floor for the leaderboard. */
+    public void deleteCharacterSave(String username) {
+        raceNames.remove(username);
+        classNames.remove(username);
+        healths.remove(username);
+        inventories.remove(username);
+        floorStates.remove(username);
         writeFile();
     }
 
