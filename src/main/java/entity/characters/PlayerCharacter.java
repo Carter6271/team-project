@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static java.lang.Math.max;
+import static java.lang.Math.min;
 
 /**
  * This entity represents the player character. It contains attributes like the player's chosen
@@ -49,10 +50,10 @@ public class PlayerCharacter {
                 damageReduction += item.getValue();
             }
         }
-        health = max(0, health - (damage + damageReduction));
+        health = max(0, health - max(0, (damage + damageReduction)));
     }
     public void heal(int heal){
-        health = health + heal;
+        health = min(maxHealth, (health + heal));
     }
 
     public boolean isAlive() {

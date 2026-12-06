@@ -126,8 +126,15 @@ public class CombatActionInteractor implements CombatActionInputBoundary {
         if (attackRoll >= character.getArmorClass() + armorClassBoost) {
             int damage = diceRoller.roll(2, 6);
             character.takeDamage(damage);
+            int damageReduction = 0;
+            for (Item item : character.getInventory().getItems()) {
+                if (item.getType() == ItemType.ARMOR && item.getValue() < 0) {
+                    damageReduction += item.getValue();
+                }
+            }
             message.append("\nIt rolled ").append(attackRoll).append(" and hit!")
-                    .append("\nYou took ").append(damage).append(" damage.");
+                    .append("\nYou took ").append(damage).append(" damage.")
+                    .append("\n").append(damageReduction).append(" damage blocked by armour!");
         } else {
             message.append("\nIt rolled ").append(attackRoll)
                     .append(" and missed your AC of ").append(character.getArmorClass())
