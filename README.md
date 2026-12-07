@@ -26,7 +26,6 @@ Save and Complete: As a player, I want to save and load my game and see a leader
 
 Add login as a shared use case based on the course's login example.
 
-(Add additional user stories as needed.)
 ---
 ## Use Cases
 ### Use Case 1
@@ -298,7 +297,15 @@ Use case 4:
 
 ---
 ## How to Run
-[Instructions for running the program.]
+1. Open the project in IntelliJ.
+2. Run `src/main/java/app/GameMain.java`.
+3. Sign up, log in, create a character, and start exploring.
+   - Move with North / South / East / West.
+   - Examine items to pick them up.
+   - Attack monsters in combat.
+   - Take the stairs to go deeper.
+4. Click **Exit game** to save. Log in again to continue where you left off.
+Progress is saved in `users.csv` and `saves.csv`.
 ---
 ## Notes
 Dungeon map so far:
